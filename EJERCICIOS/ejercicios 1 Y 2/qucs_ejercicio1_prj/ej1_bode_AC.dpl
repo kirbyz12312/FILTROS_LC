@@ -1,0 +1,29 @@
+<Qucs Schematic 0.0.19>
+<Properties>
+  <View=0,0,1200,800,1,0,0>
+  <Grid=10,10,0>
+  <DataSet=ej1_bode_AC.dat>
+  <DataDisplay=ej1_bode_AC.sch>
+  <OpenDisplay=1>
+  <Script=ej1_bode_AC.m>
+  <RunScript=0>
+  <showFrame=0>
+  <FrameText0=Title>
+  <FrameText1=Drawn By:>
+  <FrameText2=Date:>
+  <FrameText3=Revision:>
+</Properties>
+<Symbol>
+</Symbol>
+<Components>
+</Components>
+<Wires>
+</Wires>
+<Diagrams>
+  <Rect 80 560 720 420 3 #c0c0c0 1 00 1 100 1000 10000 1 -40 10 20 1 -1 0.2 1 315 0 225 "Frecuencia [Hz]" "Magnitud [dB]" "">
+	<"Aten_rel_dB" #0000ff 2 3 0 0 0>
+	<"Gan_dB" #ff0000 2 3 0 0 0>
+  </Rect>
+</Diagrams>
+<Paintings>
+</Paintings>

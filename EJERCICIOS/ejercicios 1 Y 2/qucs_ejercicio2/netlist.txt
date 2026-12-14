@@ -1,0 +1,10 @@
+# Qucs 0.0.19  C:/Users/zaulu/.qucs/ejer_2.sch
+
+L:L1 _net0 _net1 L="1.125 mH" I=""
+C:C1 _net1 _net2 C="22.51 uF" V=""
+Pac:P1 _net0 gnd Num="1" Z="1 Ohm" P="0 dBm" f="1 GHz" Temp="26.85"
+Pac:P2 _net2 gnd Num="2" Z="1 Ohm" P="0 dBm" f="1 GHz" Temp="26.85"
+.SP:SP1 Type="lin" Start="500 Hz" Stop="1500 Hz" Points="1001" Noise="no" NoiseIP="1" NoiseOP="2" saveCVs="no" saveAll="no"
+C:C2 gnd _net2 C="1.125 mF" V=""
+L:L2 _net2 gnd L="22.51 uH" I=""
+Eqn:Eqn1 S21_dB="dB(S[2,1])" Export="yes"

@@ -1,0 +1,32 @@
+Output:
+-------
+
+Starting new simulation on dom 13. Dic. 2026 at 13:45:03:586
+
+creating netlist... done.
+Starting C:/Users/zaulu/OneDrive/Escritorio/qucs-0.0.19-win32-mingw482-asco-freehdl-adms/bin/qucsator.exe
+
+project location: 
+modules to load: 0
+factorycreate.size() is 0
+factorycreate has registered:
+parsing netlist...
+checking netlist...
+checker notice, variable `S' in equation `S21_dB' not yet defined
+netlist content
+      2 C instances
+      2 L instances
+      2 Pac instances
+      1 SP instances
+creating netlist...
+checker notice, variable `S' in equation `S21_dB' not yet defined
+
+Simulation ended on dom 13. Dic. 2026 at 13:45:03:696
+Ready.
+
+
+
+Errors and Warnings:
+--------------------
+
+

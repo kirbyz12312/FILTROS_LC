@@ -1,0 +1,733 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{hyperref}
+
+\geometry{margin=2.1cm, top=2.0cm, bottom=2.2cm}
+\usetikzlibrary{arrows.meta,patterns,calc,positioning}
+
+\definecolor{azul}{RGB}{24,78,136}
+\definecolor{rojo}{RGB}{178,34,34}
+\definecolor{verde}{RGB}{34,120,68}
+\definecolor{gris}{RGB}{95,102,110}
+\definecolor{fondogris}{RGB}{245,247,250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=azul,
+    urlcolor=azul,
+    pdftitle={Ejercicios III.1 y III.2 - Filtros Pasivos LC Butterworth},
+    pdfauthor={Señales y Sistemas}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\begin{document}
+\decimalpoint
+
+\begin{center}
+    {\Large \bfseries \color{azul} III. Filtros Pasivos LC --- Resolución de los Ejercicios III.1 y III.2}\\[4pt]
+    {\large Diseño por Síntesis de Inmitancia (III.1) y Transformación de Frecuencias (III.2)}\\[2pt]
+    {\small \color{gris} Señales y Sistemas $\cdot$ Filtros Butterworth Pasivos LC con Tablas y Gráficas}
+\end{center}
+
+\hrule
+\vspace{8pt}
+
+\section*{\color{azul} Ejercicio III.1 --- Filtro Paso Bajo Butterworth ($R_g \neq R_L$)}
+
+\noindent\textbf{Enunciado (Ejercicio III.1).} Se desea diseñar un filtro LC paso bajo Butterworth a insertar entre una resistencia de generador $R_g = 1\text{ k}\Omega$ y una resistencia de carga $R_L = 4\text{ k}\Omega$, con las siguientes especificaciones:
+\begin{itemize}
+    \item Atenuación superior a $12\text{ dB}$ a partir de la frecuencia $f_s = 3\text{ kHz}$.
+    \item Atenuación inferior a $2\text{ dB}$ hasta la frecuencia $f_p = 1\text{ kHz}$.
+\end{itemize}
+Se pide:
+\begin{enumerate}
+    \item[a)] Dibujar la plantilla de especificaciones del filtro paso bajo.
+    \item[b)] Orden de la aproximación de Butterworth, y obtención de $|\rho(\omega)|^2$ para cumplir las especificaciones anteriores.
+    \item[c)] Obtención de la función Inmitancia $F(s)$, al considerar la solución de fase mínima.
+    \item[d)] Realización completa del filtro, dando la estructura del filtro y el valor de los componentes.
+\end{enumerate}
+
+\begin{center}
+\fbox{\parbox{0.96\linewidth}{\small
+\textbf{Convención de atenuación:} Como es estándar en la aproximación de Butterworth y en las curvas normalizadas de la \textbf{Figura 19-8} (donde $\alpha(0)=0\text{ dB}$), la atenuación $\alpha(\omega)$ se refiere a la \textbf{atenuación relativa respecto al nivel en corriente continua} $\omega=0$:
+\[
+\alpha(\omega) = 10\log_{10}\!\left(\frac{|t(0)|^2}{|t(j\omega)|^2}\right) = 10\log_{10}\!\left(1 + \left(\frac{\omega}{\omega_c}\right)^{2n}\right),
+\]
+donde $|t(0)|^2 = \dfrac{4 R_g R_L}{(R_g+R_L)^2} = \dfrac{16}{25} = 0.64$ corresponde a la pérdida fija de desadaptación en CC ($1.938\text{ dB}$).
+}}
+\end{center}
+
+% =====================================================================
+\section*{a) Plantilla de especificaciones del filtro paso bajo}
+% =====================================================================
+
+Los parámetros de la plantilla en frecuencia lineal $f$ son:
+\[
+f_p = 1\text{ kHz}, \quad A_{\text{máx}} = 2\text{ dB}; \qquad\qquad f_s = 3\text{ kHz}, \quad A_{\text{mín}} = 12\text{ dB}.
+\]
+En frecuencia angular ($\omega = 2\pi f$):
+\[
+\omega_p = 2\pi(1000) \approx 6283.19\text{ rad/s}, \qquad \omega_s = 2\pi(3000) \approx 18849.56\text{ rad/s}.
+\]
+
+La Figura~\ref{fig:plantilla} muestra la plantilla de especificaciones junto con la respuesta de atenuación del filtro Butterworth de orden $n=2$ que se obtendrá en los apartados siguientes (mostrando el caso límite exacto $f_c = 1143.49\text{ Hz}$ y un diseño con margen en ambas bandas $f_c = 1300\text{ Hz}$).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=2.3cm, y=0.33cm]
+    % Zonas prohibidas
+    \fill[rojo!15] (0,2) rectangle (1,19.5);
+    \fill[rojo!15] (3,0) rectangle (4.5,12);
+
+    % Cuadricula suave
+    \draw[gray!25, thin] (0,0) grid[xstep=0.5, ystep=2] (4.5,19.5);
+
+    % Ejes
+    \draw[-{Latex[length=2.5mm]}, thick] (0,0) -- (4.7,0) node[right] {$f\text{ [kHz]}$};
+    \draw[-{Latex[length=2.5mm]}, thick] (0,0) -- (0,23.0) node[above] {$\alpha(f)\text{ [dB]}$};
+
+    % Bordes plantilla
+    \draw[rojo, very thick] (0,2) -- (1,2) -- (1,19.5);
+    \draw[rojo, very thick] (3,0) -- (3,12) -- (4.5,12);
+
+    % Marcas eje X
+    \foreach \x in {0,1,2,3,4} {
+        \draw (\x,0) -- (\x,-0.35) node[below] {\small $\x$};
+    }
+    \node[below, rojo] at (1,-1.4) {\small $f_p = 1\text{ kHz}$};
+    \node[below, rojo] at (3,-1.4) {\small $f_s = 3\text{ kHz}$};
+
+    % Marcas eje Y
+    \foreach \y in {0,2,4,6,8,10,12,14,16,18} {
+        \draw (0,\y) -- (-0.06,\y) node[left] {\small $\y$};
+    }
+    \node[left, rojo] at (-0.28,2) {\small $A_{\text{máx}}$};
+    \node[left, rojo] at (-0.28,12) {\small $A_{\text{mín}}$};
+
+    % Curva Butterworth n=2 para fc = 1.14349 kHz: 10*log10(1 + (x/1.14349)^4)
+    \draw[azul, very thick, domain=0:3.5, samples=120]
+        plot (\x, {10*ln(1 + (\x/1.14349)^4)/ln(10)});
+    % Curva Butterworth n=2 para fc = 1.300 kHz: 10*log10(1 + (x/1.300)^4)
+    \draw[verde, very thick, dashed, domain=0:4.0, samples=120]
+        plot (\x, {10*ln(1 + (\x/1.300)^4)/ln(10)});
+
+    % Puntos clave
+    \fill[azul] (1,2) circle (2.2pt);
+    \fill[azul] (3,16.846) circle (2.2pt);
+    \fill[verde] (1,1.304) circle (2.2pt);
+    \fill[verde] (3,14.678) circle (2.2pt);
+
+    % Etiquetas zonas
+    \node[rojo!80!black, font=\footnotesize] at (0.5,10.5) {Zona};
+    \node[rojo!80!black, font=\footnotesize] at (0.5,9.0) {prohibida};
+    \node[rojo!80!black, font=\footnotesize] at (3.75,6.5) {Zona prohibida};
+
+    % Leyenda en caja blanca sobre el area libre superior
+    \node[draw=gray!50, fill=white, fill opacity=0.95, text opacity=1, rounded corners=2pt, anchor=north west, inner sep=4pt] at (1.12,22.2) {
+        \begin{minipage}{7.8cm}\footnotesize
+        \textcolor{azul}{\rule[2.5pt]{14pt}{1.4pt}}\; $n=2,\ f_c = 1143.5\text{ Hz}$ ($2.00\text{ dB}$ en $1\text{ kHz}$; $16.85\text{ dB}$ en $3\text{ kHz}$)\\[2pt]
+        \textcolor{verde}{\rule[2.5pt]{4pt}{1.4pt}\;\rule[2.5pt]{4pt}{1.4pt}\;\rule[2.5pt]{4pt}{1.4pt}}\; $n=2,\ f_c = 1300\text{ Hz}$ ($1.30\text{ dB}$ en $1\text{ kHz}$; $14.68\text{ dB}$ en $3\text{ kHz}$)
+        \end{minipage}
+    };
+\end{tikzpicture}
+\caption{Plantilla de especificaciones del filtro paso bajo y respuesta Butterworth de orden $n=2$.}
+\label{fig:plantilla}
+\end{figure}
+
+% =====================================================================
+\section*{b) Orden de Butterworth, uso de la Figura 19-8 y obtención de $|\rho(\omega)|^2$}
+% =====================================================================
+
+\subsection*{1. Determinación analítica del orden $n$}
+
+La función de atenuación normalizada de Butterworth es:
+\[
+\alpha(\omega) = 10\log_{10}\!\left(1 + \varepsilon^2 \left(\frac{\omega}{\omega_p}\right)^{2n}\right) = 10\log_{10}\!\left(1 + \left(\frac{\omega}{\omega_c}\right)^{2n}\right),
+\]
+donde $\varepsilon$ fija la atenuación máxima en $\omega_p$:
+\[
+\varepsilon^2 = 10^{A_{\text{máx}}/10} - 1 = 10^{0.2} - 1 = 0.584893 \implies \varepsilon = 0.764783.
+\]
+Exigiendo que en $\omega_s = 3\omega_p$ la atenuación sea al menos $A_{\text{mín}} = 12\text{ dB}$:
+\[
+1 + \varepsilon^2 \left(\frac{f_s}{f_p}\right)^{2n} \ge 10^{A_{\text{mín}}/10} \implies \left(\frac{f_s}{f_p}\right)^{2n} \ge \frac{10^{1.2} - 1}{10^{0.2} - 1} = \frac{14.848932}{0.584893} = 25.38743.
+\]
+Despejando $n$:
+\[
+n \ge \frac{\log_{10}\!\left(\dfrac{10^{1.2}-1}{10^{0.2}-1}\right)}{2\log_{10}(f_s/f_p)} = \frac{\log_{10}(25.38743)}{2\log_{10}(3)} = \frac{1.404623}{0.954243} = 1.4720.
+\]
+Tomando el entero inmediato superior se obtiene:
+\[
+\boxed{n = 2}
+\]
+
+\subsection*{2. Lectura y verificación gráfica con la Figura 19-8}
+
+En el PDF de tablas y gráficas de referencia se dispone de la \textbf{Figura 19-8} (\emph{Características de atenuación para filtros Butterworth}, de A.~I.~Zverev), reproducida en la Figura~\ref{fig:fig19_8}. En dicha gráfica, el eje horizontal es la frecuencia normalizada respecto a la frecuencia de corte a $-3\text{ dB}$:
+\[
+\Omega = \frac{\omega_x}{\omega_{3\text{ dB}}} = \frac{f_x}{f_c}.
+\]
+Para comprobar gráficamente que $n=2$ cumple las especificaciones y determinar el rango admisible de $f_c$:
+\begin{enumerate}
+    \item \textbf{Banda de paso (eje vertical izquierdo, $0$ a $3\text{ dB}$):} ubicando $A_{\text{máx}} = 2\text{ dB}$ hasta intersectar la curva $n=2$, se lee en la abscisa $\Omega_p \approx 0.875$ (valor exacto: $(10^{0.2}-1)^{1/4} = 0.8745$). Por tanto:
+    \[
+    \frac{f_p}{f_c} \le 0.8745 \implies f_c \ge \frac{1000\text{ Hz}}{0.8745} = 1143.49\text{ Hz}.
+    \]
+    \item \textbf{Banda de supresión (eje vertical derecho, $0$ a $140\text{ dB}$):} ubicando $A_{\text{mín}} = 12\text{ dB}$ en la curva $n=2$, se lee en la abscisa $\Omega_s \approx 1.96$ (valor exacto: $(10^{1.2}-1)^{1/4} = 1.9630$). Por tanto:
+    \[
+    \frac{f_s}{f_c} \ge 1.9630 \implies f_c \le \frac{3000\text{ Hz}}{1.9630} = 1528.26\text{ Hz}.
+    \]
+\end{enumerate}
+Dado que existe un intervalo no vacío de frecuencias de corte válidas,
+\[
+f_c \in [1143.49\text{ Hz},\; 1528.26\text{ Hz}],
+\]
+se confirma gráficamente que \textbf{$n = 2$} es el orden mínimo necesario (con $n=1$ las curvas exigen $f_c \ge 1308\text{ Hz}$ y $f_c \le 779\text{ Hz}$, lo cual es incompatible).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{figuras/figura_19_8.png}
+\caption{Gráfica utilizada del PDF de referencia: \textbf{Figura 19-8} (\emph{Características de atenuación para filtros Butterworth}). Con $n=2$ se lee $\Omega_p \approx 0.875$ a $2\text{ dB}$ y $\Omega_s \approx 1.96$ a $12\text{ dB}$.}
+\label{fig:fig19_8}
+\end{figure}
+
+\subsection*{3. Obtención de $|\rho(\omega)|^2$}
+
+Para un cuadripolo pasivo LC sin pérdidas entre $R_g = 1\text{ k}\Omega$ y $R_L = 4\text{ k}\Omega$, la condición de conservación de potencia es:
+\[
+|\rho(j\omega)|^2 + |t(j\omega)|^2 = 1.
+\]
+En corriente continua ($\omega = 0$), las bobinas equivalen a cortocircuitos y los condensadores a circuitos abiertos, por lo que $R_g$ queda conectada directamente a $R_L$:
+\[
+K = |t(0)|^2 = \frac{4 R_g R_L}{(R_g + R_L)^2} = \frac{4(1000)(4000)}{(1000 + 4000)^2} = \frac{16}{25} = 0.64.
+\]
+En consecuencia, la ganancia de potencia transductora de Butterworth de orden $n=2$ es:
+\[
+|t(j\Omega)|^2 = \frac{K}{1 + \Omega^4} = \frac{0.64}{1 + \Omega^4}, \qquad \Omega = \frac{\omega}{\omega_c}.
+\]
+Sustituyendo en $|\rho(\Omega)|^2 = 1 - |t(j\Omega)|^2$:
+\[
+|\rho(\Omega)|^2 = 1 - \frac{0.64}{1 + \Omega^4} = \frac{1 + \Omega^4 - 0.64}{1 + \Omega^4} = \frac{0.36 + \Omega^4}{1 + \Omega^4}.
+\]
+En términos de la frecuencia angular real $\omega$ (con $\omega_c = 2\pi f_c$, $f_c \in [1143.49,\; 1528.26]\text{ Hz}$):
+\[
+\boxed{|\rho(\omega)|^2 = \frac{0.36 + (\omega/\omega_c)^4}{1 + (\omega/\omega_c)^4}}
+\]
+En particular, si se toma el límite exacto de banda de paso ($\alpha(\omega_p)=2\text{ dB} \iff f_c = 1143.49\text{ Hz}$, $\omega_c = 7184.74\text{ rad/s}$), equivale a escribir:
+\[
+|\rho(\omega)|^2 = \frac{0.36 + \varepsilon^2(\omega/\omega_p)^4}{1 + \varepsilon^2(\omega/\omega_p)^4} = \frac{0.36 + 0.584893\,(\omega/\omega_p)^4}{1 + 0.584893\,(\omega/\omega_p)^4}.
+\]
+
+% =====================================================================
+\section*{c) Obtención de la función Inmitancia $F(s)$ (solución de fase mínima)}
+% =====================================================================
+
+Sea la frecuencia compleja normalizada $\lambda = s/\omega_c$, de modo que sobre el eje imaginario $\lambda = j\Omega$ se cumple $\Omega^2 = -\lambda^2$ y $\Omega^4 = \lambda^4$. Aplicando la continuación analítica $\rho(\lambda)\rho(-\lambda) = |\rho(\Omega)|^2_{\Omega = \lambda/j}$:
+\[
+\rho(\lambda)\rho(-\lambda) = \frac{\lambda^4 + 0.36}{\lambda^4 + 1}.
+\]
+
+\subsection*{1. Factorización de polos y ceros}
+
+\begin{itemize}
+    \item \textbf{Polos (denominador):}
+    \[
+    \lambda^4 + 1 = (\lambda^2 + \sqrt{2}\,\lambda + 1)(\lambda^2 - \sqrt{2}\,\lambda + 1).
+    \]
+    Por estabilidad y pasividad, todos los polos de $\rho(\lambda)$ deben pertenecer al semiplano izquierdo (SPI):
+    \[
+    d(\lambda) = \lambda^2 + \sqrt{2}\,\lambda + 1 \approx \lambda^2 + 1.41421\,\lambda + 1.
+    \]
+
+    \item \textbf{Ceros (numerador):}
+    \[
+    \lambda^4 + 0.36 = \lambda^4 + (0.6)^2 = \bigl(\lambda^2 + \sqrt{1.2}\,\lambda + 0.6\bigr)\bigl(\lambda^2 - \sqrt{1.2}\,\lambda + 0.6\bigr),
+    \]
+    donde $\sqrt{1.2} \approx 1.09545$.
+\end{itemize}
+
+\subsection*{2. Elección de la solución de fase mínima}
+
+Para obtener la \textbf{solución de fase mínima}, los ceros de $\rho(\lambda)$ también se eligen en el semiplano izquierdo (factor con $+\sqrt{1.2}\,\lambda$). Además, como en $\lambda = 0$ la impedancia de entrada vista desde $R_g$ es $Z_1(0) = R_L = 4\text{ k}\Omega > R_g = 1\text{ k}\Omega$, el signo del coeficiente de reflexión en CC debe ser positivo:
+\[
+\rho(0) = \frac{R_L - R_g}{R_L + R_g} = \frac{4 - 1}{4 + 1} = +0.6.
+\]
+Por consiguiente, el coeficiente de reflexión normalizado de fase mínima es:
+\[
+\rho(\lambda) = +\frac{\lambda^2 + \sqrt{1.2}\,\lambda + 0.6}{\lambda^2 + \sqrt{2}\,\lambda + 1} \approx \frac{\lambda^2 + 1.09545\,\lambda + 0.6}{\lambda^2 + 1.41421\,\lambda + 1}.
+\]
+
+\subsection*{3. Función Inmitancia $F(\lambda)$ y $F(s)$}
+
+A partir de $\rho(\lambda)$, la impedancia de entrada normalizada respecto a $R_g = 1\text{ k}\Omega$ es:
+\[
+z_1(\lambda) = \frac{Z_1(\lambda)}{R_g} = \frac{1 + \rho(\lambda)}{1 - \rho(\lambda)}.
+\]
+Sustituyendo $\rho(\lambda)$:
+\begin{align*}
+z_1(\lambda) &= \frac{(\lambda^2 + \sqrt{2}\,\lambda + 1) + (\lambda^2 + \sqrt{1.2}\,\lambda + 0.6)}{(\lambda^2 + \sqrt{2}\,\lambda + 1) - (\lambda^2 + \sqrt{1.2}\,\lambda + 0.6)} \\[6pt]
+&= \frac{2\lambda^2 + (\sqrt{2} + \sqrt{1.2})\lambda + 1.6}{(\sqrt{2} - \sqrt{1.2})\lambda + 0.4}.
+\end{align*}
+Evaluando los coeficientes numéricos ($\sqrt{2} + \sqrt{1.2} = 2.50966$ y $\sqrt{2} - \sqrt{1.2} = 0.31877$):
+\[
+\boxed{F(\lambda) = z_1(\lambda) = \frac{2\lambda^2 + 2.50966\,\lambda + 1.6}{0.31877\,\lambda + 0.4}}
+\]
+(O de forma equivalente en admitancia normalizada, $y_1(\lambda) = \dfrac{1}{z_1(\lambda)} = \dfrac{0.31877\,\lambda + 0.4}{2\lambda^2 + 2.50966\,\lambda + 1.6}$). Desnormalizando en impedancia ($Z_1 = R_g\,z_1$, con $R_g = 1000\ \Omega$) y frecuencia ($\lambda = s/\omega_c$):
+\[
+\boxed{Z_1(s) = 1000\cdot \frac{2(s/\omega_c)^2 + 2.50966(s/\omega_c) + 1.6}{0.31877(s/\omega_c) + 0.4}\; [\Omega]}
+\]
+Se verifica en $\lambda = 0$ que $Z_1(0) = 1000 \cdot \dfrac{1.6}{0.4} = 4000\ \Omega = R_L$, como corresponde al filtro paso bajo.
+
+% =====================================================================
+\section*{d) Realización completa del filtro, análisis de la Tabla 19-1 y valores de componentes}
+% =====================================================================
+
+\subsection*{1. Síntesis en escalera de $F(\lambda)$}
+
+Como el grado del numerador de $z_1(\lambda)$ excede en uno al del denominador, $z_1(\lambda)$ presenta un polo en $\lambda = \infty$, el cual se extrae como una \textbf{bobina serie $L_{1n}$}:
+\[
+L_{1n} = \lim_{\lambda\to\infty}\frac{z_1(\lambda)}{\lambda} = \frac{2}{\sqrt{2} - \sqrt{1.2}} = \frac{2}{0.318769} = 6.27415\text{ H}.
+\]
+Restando el polo en el infinito ($6.27415\,\lambda \cdot 0.4 = 2.50966\,\lambda$, que cancela exactamente el término lineal del numerador):
+\[
+z_1(\lambda) - L_{1n}\lambda = \frac{1.6}{0.318769\,\lambda + 0.4}.
+\]
+Invirtiendo el resto para obtener la admitancia residual $y_2(\lambda)$:
+\[
+y_2(\lambda) = \frac{0.318769\,\lambda + 0.4}{1.6} = \frac{0.318769}{1.6}\,\lambda + \frac{0.4}{1.6} = 0.19923\,\lambda + \frac{1}{4}.
+\]
+Por tanto, la fracción continua completa es:
+\[
+z_1(\lambda) = \underbrace{6.27415\,\lambda}_{L_{1n}\lambda} + \cfrac{1}{\underbrace{0.19923\,\lambda}_{C_{2n}\lambda} + \cfrac{1}{\underbrace{4}_{R_{Ln}}}}
+\]
+de donde los valores normalizados del filtro (para $R_{gn} = 1\ \Omega$, $R_{Ln} = 4\ \Omega$, $\omega_{cn} = 1\text{ rad/s}$) son:
+\[
+\boxed{L_{1n} = 6.27415\text{ H}, \qquad C_{2n} = 0.19923\text{ F}}
+\]
+
+\subsection*{2. Relación con la Tabla 19-1 del PDF de referencia}
+
+En el documento de tablas adjunto aparece la \textbf{Tabla 19-1} (\emph{Valores de elemento Butterworth LC pasa baja}), mostrada en la Figura~\ref{fig:tabla19_1} y transcrita en la Tabla~\ref{tab:tabla19_1}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{figuras/tabla_19_1.png}
+\caption{Tabla del PDF de referencia: \textbf{Tabla 19-1} (\emph{Valores de elemento Butterworth LC pasa baja} para filtros normalizados doblemente terminados con $R_s = 1\ \Omega$ y $R_L = 1\ \Omega$).}
+\label{fig:tabla19_1}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Transcripción de la \textbf{Tabla 19-1}: Valores de elemento Butterworth LC pasa baja normalizados ($R_s = 1.000\ \Omega$, carga $1\ \Omega$, $\omega_{3\text{ dB}} = 1\text{ rad/s}$).}
+\label{tab:tabla19_1}
+\small
+\begin{tabular}{ccccccccc}
+\toprule
+$n$ & $R_s$ & $C_1$ & $L_2$ & $C_3$ & $L_4$ & $C_5$ & $L_6$ & $C_7$ \\
+\midrule
+\textbf{2} & \textbf{1.000} & \textbf{1.4142} & \textbf{1.4142} & & & & & \\
+3 & 1.000 & 1.0000 & 2.0000 & 1.0000 & & & & \\
+4 & 1.000 & 0.7654 & 1.8478 & 1.8478 & 0.7654 & & & \\
+5 & 1.000 & 0.6180 & 1.6180 & 2.0000 & 1.6180 & 0.6180 & & \\
+6 & 1.000 & 0.5176 & 1.4142 & 1.9319 & 1.9319 & 1.4142 & 0.5176 & \\
+7 & 1.000 & 0.4450 & 1.2470 & 1.8019 & 2.0000 & 1.8019 & 1.2470 & 0.4450 \\
+\midrule
+ & $1/R_s$ & $L_1$ & $C_2$ & $L_3$ & $C_4$ & $L_5$ & $C_6$ & $L_7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Observación crítica sobre el uso de la Tabla 19-1:}
+\begin{itemize}
+    \item La \textbf{Tabla 19-1} está tabulada exclusivamente para \textbf{terminaciones iguales} ($R_s = 1\ \Omega$ y carga $R_L = 1\ \Omega$), donde para $n=2$ los elementos normalizados valen $L_1 = C_2 = \sqrt{2} = 1.4142$ (o su dual $C_1 = L_2 = 1.4142$).
+    \item En nuestro ejercicio, en cambio, las resistencias terminales son \textbf{desiguales} ($R_g = 1\text{ k}\Omega$ y $R_L = 4\text{ k}\Omega$, relación $4:1$). Si se aplicara directamente la Tabla 19-1 escalando por $R_g = 1\text{ k}\Omega$, la carga quedaría fijada en $1\text{ k}\Omega$ en lugar de $4\text{ k}\Omega$ (solo serviría si se añadiera un transformador ideal $1:2$).
+    \item Precisamente por esta razón el enunciado solicita obtener $|\rho(\omega)|^2$ y la inmitancia $F(s)$ en los apartados (b) y (c): la síntesis de Darlington adapta el prototipo de la topología inferior de la Tabla 19-1 ($L_1$ en serie y $C_2$ en paralelo) a $R_{Ln}/R_{gn} = 4$, resultando $L_{1n} = 6.27415$ y $C_{2n} = 0.19923$ en lugar de $1.4142$.
+    \item Asimismo, la topología superior de la Tabla 19-1 ($C_1$ en paralelo seguido de $L_2$ en serie) \textbf{no es realizable} sin transformador para $R_{Ln}=4$: exigiría $\dfrac{C_{1n}L_{2n}}{5}=1$ y $\dfrac{4C_{1n}+L_{2n}}{5}=\sqrt{2}$, cuya ecuación cuadrática $4C_{1n}^2 - 5\sqrt{2}\,C_{1n} + 5 = 0$ tiene discriminante $\Delta = 50 - 80 = -30 < 0$ (sin raíces reales).
+\end{itemize}
+
+\subsection*{3. Desnormalización y valores finales de los componentes}
+
+Desnormalizando respecto a $R_0 = R_g = 1000\ \Omega$ y a la frecuencia de corte $\omega_c = 2\pi f_c$:
+\[
+L_1 = L_{1n}\,\frac{R_g}{\omega_c} = \frac{6.27415 \times 1000}{2\pi f_c}, \qquad
+C_2 = \frac{C_{2n}}{R_g\,\omega_c} = \frac{0.19923}{1000 \cdot 2\pi f_c}.
+\]
+La Tabla~\ref{tab:valores_finales} recoge los valores reales obtenidos para dos elecciones naturales dentro del rango válido $f_c \in [1143.49,\; 1528.26]\text{ Hz}$:
+\begin{enumerate}
+    \item \textbf{Diseño en el límite exacto de banda de paso ($f_c = 1143.49\text{ Hz}$, $\omega_c = 7184.74\text{ rad/s}$):} corresponde exactamente a fijar $\alpha(1\text{ kHz}) = 2.000\text{ dB}$, obteniendo $16.846\text{ dB}$ en $3\text{ kHz}$.
+    \item \textbf{Diseño con margen en ambas bandas ($f_c = 1300\text{ Hz}$, $\omega_c = 8168.14\text{ rad/s}$):} ofrece holgura tanto en $1\text{ kHz}$ ($1.304\text{ dB} < 2\text{ dB}$) como en $3\text{ kHz}$ ($14.678\text{ dB} > 12\text{ dB}$).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Valores finales de los componentes del filtro LC paso bajo Butterworth ($n=2$, $R_g=1\text{ k}\Omega$, $R_L=4\text{ k}\Omega$, solución de fase mínima).}
+\label{tab:valores_finales}
+\begin{tabular}{lcccc}
+\toprule
+Criterio de diseño ($f_c$) & $L_1$ & $C_2$ & $\alpha(1\text{ kHz})$ & $\alpha(3\text{ kHz})$ \\
+\midrule
+Límite exacto ($f_c = 1143.49\text{ Hz}$) & $\mathbf{873.26\text{ mH}}$ & $\mathbf{27.73\text{ nF}}$ & $2.000\text{ dB}$ & $16.846\text{ dB}$ \\
+Con margen ($f_c = 1300.00\text{ Hz}$) & $\mathbf{768.12\text{ mH}}$ & $\mathbf{24.39\text{ nF}}$ & $1.304\text{ dB}$ & $14.678\text{ dB}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[thick, scale=1.05]
+    % Fuente
+    \draw (0,0) -- (0,0.8);
+    \draw (0,1.2) circle (0.4);
+    \node at (0,1.2) {$\sim$};
+    \node[left=10pt] at (0,1.2) {$E_g$};
+    \draw (0,1.6) -- (0,2.4) -- (0.9,2.4);
+
+    % Resistencia Rg (estilo zigzag)
+    \draw (0.9,2.4) -- (1.1,2.4) -- (1.2,2.6) -- (1.4,2.2) -- (1.6,2.6) -- (1.8,2.2) -- (2.0,2.6) -- (2.2,2.2) -- (2.3,2.4) -- (2.9,2.4);
+    \node[above=7pt] at (1.7,2.4) {$R_g = 1\text{ k}\Omega$};
+
+    % Puerto de entrada del filtro (Z1)
+    \draw[-{Latex[length=2mm]}, azul] (2.8,1.95) -- (3.3,1.95);
+    \node[below=1pt, azul, font=\footnotesize] at (3.05,1.95) {$Z_1(s)$};
+
+    % Bobina L1 (arcos)
+    \draw (2.9,2.4) -- (3.7,2.4);
+    \foreach \x in {3.7, 4.1, 4.5, 4.9} {
+        \draw (\x,2.4) arc (180:0:0.2);
+    }
+    \draw (5.3,2.4) -- (6.7,2.4);
+    \node[above=8pt] at (4.5,2.4) {$L_1 = 873.26\text{ mH}$};
+
+    % Condensador C2 en paralelo
+    \fill (6.7,2.4) circle (1.8pt);
+    \draw (6.7,2.4) -- (6.7,1.35);
+    \draw (6.3,1.35) -- (7.1,1.35);
+    \draw (6.3,1.05) -- (7.1,1.05);
+    \draw (6.7,1.05) -- (6.7,0);
+    \fill (6.7,0) circle (1.8pt);
+    \node[left=8pt] at (6.45,1.2) {$C_2 = 27.73\text{ nF}$};
+
+    % Linea hacia RL
+    \draw (6.7,2.4) -- (8.3,2.4);
+
+    % Resistencia RL
+    \draw (8.3,2.4) -- (8.3,1.9) -- (8.5,1.8) -- (8.1,1.6) -- (8.5,1.4) -- (8.1,1.2) -- (8.5,1.0) -- (8.1,0.8) -- (8.3,0.7) -- (8.3,0);
+    \node[right=6pt] at (8.45,1.2) {$R_L = 4\text{ k}\Omega$};
+
+    % Masa inferior
+    \draw (0,0) -- (8.3,0);
+
+    % Tension de salida separada a la derecha
+    \draw (8.3,2.4) -- (11.0,2.4);
+    \draw (8.3,0) -- (11.0,0);
+    \fill (8.3,2.4) circle (1.8pt);
+    \fill (8.3,0) circle (1.8pt);
+    \draw[fill=white] (11.0,2.4) circle (2.0pt);
+    \draw[fill=white] (11.0,0) circle (2.0pt);
+    \node[right=4pt] at (11.0,2.2) {$+$};
+    \node[right=4pt] at (11.0,0.2) {$-$};
+    \node[right=4pt] at (11.0,1.2) {$V_L$};
+\end{tikzpicture}
+\caption{Estructura final realizada del filtro paso bajo Butterworth de orden $n=2$ (valores mostrados para $f_c = 1143.49\text{ Hz}$; para $f_c = 1300\text{ Hz}$, usar $L_1 = 768.12\text{ mH}$ y $C_2 = 24.39\text{ nF}$).}
+\label{fig:circuito}
+\end{figure}
+
+\subsection*{4. Verificación directa mediante análisis del circuito}
+
+Para la red de la Figura~\ref{fig:circuito}, la función de transferencia de tensión es:
+\[
+H(s) = \frac{V_L(s)}{E_g(s)} = \frac{R_L}{\bigl(R_g + sL_1\bigr)\bigl(1 + sC_2 R_L\bigr) + R_L} = \frac{R_L}{(R_g + R_L) + s(L_1 + R_g R_L C_2) + s^2 L_1 C_2 R_L}.
+\]
+Normalizando respecto a $H(0) = \dfrac{R_L}{R_g + R_L} = 0.8$:
+\[
+\frac{H(s)}{H(0)} = \frac{1}{1 + \dfrac{L_1 + R_g R_L C_2}{R_g + R_L}\,s + \dfrac{L_1 C_2 R_L}{R_g + R_L}\,s^2}.
+\]
+Sustituyendo $R_g = 1000\ \Omega$, $R_L = 4000\ \Omega$, $L_1 = 0.873261\text{ H}$ y $C_2 = 27.730\text{ nF}$:
+\begin{align*}
+\omega_0 &= \sqrt{\frac{R_g + R_L}{L_1 C_2 R_L}} = \sqrt{\frac{5000}{0.873261 \times 27.730\times 10^{-9} \times 4000}} = 7184.74\text{ rad/s} \implies f_0 = 1143.49\text{ Hz}, \\
+\frac{1}{Q} &= \omega_0\,\frac{L_1 + R_g R_L C_2}{R_g + R_L} = 7184.74 \cdot \frac{0.873261 + 4\times 10^6 \times 27.730\times 10^{-9}}{5000} = 1.41421 = \sqrt{2},
+\end{align*}
+lo que reproduce exactamente el polinomio de Butterworth de segundo orden $1 + \sqrt{2}\,(s/\omega_c) + (s/\omega_c)^2$, con atenuaciones verificadas $\alpha(1\text{ kHz}) = 2.000\text{ dB} \le 2\text{ dB}$ y $\alpha(3\text{ kHz}) = 16.846\text{ dB} \ge 12\text{ dB}$.
+
+\begin{center}
+\fbox{\parbox{0.96\linewidth}{\small
+\textbf{Nota adicional:} Si en el apartado (c) no se restringiera $\rho(\lambda)$ a la solución de fase mínima y se escogieran los ceros de $\rho(\lambda)$ en el semiplano derecho ($-\sqrt{1.2}\,\lambda$), se obtendría la misma respuesta en magnitud con inductancia menor y capacitancia mayor: $L_{1n} = 0.79692\text{ H}$, $C_{2n} = 1.56854\text{ F}$ ($L_1 = 110.92\text{ mH}$, $C_2 = 218.32\text{ nF}$ para $f_c = 1143.49\text{ Hz}$). Asimismo, téngase en cuenta que la hoja ``Solución de los Problemas'' al final del PDF de enunciados tiene la numeración desplazada un ejercicio (la solución rotulada allí como \emph{III.1} corresponde al filtro paso banda de 4 elementos del \emph{Ejercicio III.2}).
+}}
+\end{center}
+
+% =====================================================================
+% EJERCICIO III.2
+% =====================================================================
+\newpage
+\section*{\color{azul} Ejercicio III.2 --- Filtro Paso Banda Butterworth de Orden 4 por Transformación de Frecuencias}
+\hrule
+\vspace{8pt}
+
+\noindent\textbf{Enunciado (Ejercicio III.2).} En la Figura~\ref{fig:prototipo_pb} se muestra un filtro paso banda de orden $4$ realizado por transformación de frecuencias a partir de un prototipo paso bajo de Butterworth. Sabiendo que este filtro está centrado en $\omega_{0p} = \sqrt{2}\text{ rad/s}$ y su ancho de banda a $-3\text{ dB}$ es la unidad ($B_p = 1\text{ rad/s}$), se pide la estructura y el valor de los componentes de un filtro paso banda centrado en $f_0 = 1\text{ kHz}$ y con ancho de banda de $BW = 200\text{ Hz}$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[thick, scale=1.05]
+    % Puerto izquierdo
+    \draw[fill=white] (0,2.4) circle (2.0pt);
+    \draw[fill=white] (0,0) circle (2.0pt);
+    \draw (0.08,2.4) -- (1.0,2.4);
+
+    % Bobina serie L1p = sqrt(2)
+    \foreach \x in {1.0, 1.4, 1.8, 2.2} {
+        \draw (\x,2.4) arc (180:0:0.2);
+    }
+    \node[above=7pt] at (1.8,2.4) {$L_{1p} = \sqrt{2}$};
+    \draw (2.6,2.4) -- (3.5,2.4);
+
+    % Condensador serie C1p = 1/(2 sqrt(2))
+    \draw (3.5,2.05) -- (3.5,2.75);
+    \draw (3.8,2.05) -- (3.8,2.75);
+    \node[above=11pt] at (3.65,2.4) {$C_{1p} = \dfrac{1}{2\sqrt{2}}$};
+    \draw (3.8,2.4) -- (5.8,2.4);
+
+    % Rama paralelo: C2p y L2p
+    \fill (5.8,2.4) circle (1.8pt);
+    \fill (5.8,0) circle (1.8pt);
+    \draw (5.8,2.4) -- (5.8,2.05);
+    \draw (5.8,0) -- (5.8,0.35);
+    \draw (5.1,2.05) -- (6.5,2.05);
+    \draw (5.1,0.35) -- (6.5,0.35);
+
+    % C2p izquierda (x=5.1)
+    \draw (5.1,2.05) -- (5.1,1.35);
+    \draw (4.75,1.35) -- (5.45,1.35);
+    \draw (4.75,1.05) -- (5.45,1.05);
+    \draw (5.1,1.05) -- (5.1,0.35);
+    \node[left=8pt] at (4.9,1.2) {$C_{2p} = \sqrt{2}$};
+
+    % L2p derecha (x=6.5) - bobina vertical con arcos hacia la izquierda
+    \draw (6.5,2.05) -- (6.5,1.8);
+    \foreach \y in {1.8, 1.5, 1.2, 0.9} {
+        \draw (6.5,\y) arc (90:-90:0.15);
+    }
+    \draw (6.5,0.6) -- (6.5,0.35);
+    \node[right=8pt] at (6.65,1.2) {$L_{2p} = \dfrac{1}{2\sqrt{2}}$};
+
+    % Salida y retorno comun
+    \draw (5.8,2.4) -- (8.3,2.4);
+    \draw (0.08,0) -- (8.3,0);
+    \draw[fill=white] (8.3,2.4) circle (2.0pt);
+    \draw[fill=white] (8.3,0) circle (2.0pt);
+\end{tikzpicture}
+\caption{Prototipo paso banda de orden $4$ dado en el enunciado ($\omega_{0p} = \sqrt{2}\text{ rad/s}$, $B_p = 1\text{ rad/s}$).}
+\label{fig:prototipo_pb}
+\end{figure}
+
+\subsection*{1. Identificación del prototipo paso bajo de Butterworth mediante la Tabla 19-1}
+
+La transformación de frecuencias paso bajo normalizado ($\omega_{c,\text{LP}} = 1\text{ rad/s}$) a paso banda centrado en $\omega_0$ con ancho de banda $B$ viene dada por:
+\[
+s_{\text{LP}} = \frac{s^2 + \omega_0^2}{B\,s}.
+\]
+Bajo esta transformación:
+\begin{itemize}
+    \item Una \textbf{bobina serie} $L_{\text{LP}}$ del prototipo paso bajo se transforma en una \textbf{rama resonante serie} $L_1\text{--}C_1$:
+    \[
+    Z_{\text{serie}}(s) = L_{\text{LP}}\,\frac{s^2 + \omega_0^2}{B\,s} = \underbrace{\frac{L_{\text{LP}}}{B}}_{L_1}\,s + \frac{1}{\underbrace{\dfrac{B}{L_{\text{LP}}\,\omega_0^2}}_{C_1}\,s}.
+    \]
+    \item Un \textbf{condensador paralelo} $C_{\text{LP}}$ del prototipo paso bajo se transforma en un \textbf{tanque resonante paralelo} $C_2\parallel L_2$:
+    \[
+    Y_{\text{paralelo}}(s) = C_{\text{LP}}\,\frac{s^2 + \omega_0^2}{B\,s} = \underbrace{\frac{C_{\text{LP}}}{B}}_{C_2}\,s + \frac{1}{\underbrace{\dfrac{B}{C_{\text{LP}}\,\omega_0^2}}_{L_2}\,s}.
+    \]
+\end{itemize}
+
+Sustituyendo los datos del prototipo paso banda dado ($\omega_{0p} = \sqrt{2}\text{ rad/s}$, $B_p = 1\text{ rad/s}$):
+\[
+L_{\text{LP}} = L_{1p}\,B_p = \sqrt{2}\,(1) = \sqrt{2} \approx 1.4142\text{ H}, \qquad
+C_{\text{LP}} = C_{2p}\,B_p = \sqrt{2}\,(1) = \sqrt{2} \approx 1.4142\text{ F}.
+\]
+Se comprueba además la coherencia con las otras dos reactancias del esquema:
+\[
+C_{1p} = \frac{B_p}{L_{\text{LP}}\,\omega_{0p}^2} = \frac{1}{\sqrt{2}\cdot 2} = \frac{1}{2\sqrt{2}}, \qquad
+L_{2p} = \frac{B_p}{C_{\text{LP}}\,\omega_{0p}^2} = \frac{1}{\sqrt{2}\cdot 2} = \frac{1}{2\sqrt{2}}.
+\]
+Estos valores ($L_{\text{LP}} = 1.4142$, $C_{\text{LP}} = 1.4142$) coinciden \textbf{exactamente} con la fila $n = 2$ (topología inferior, doblemente terminada con $R_s = R_L = 1\ \Omega$) de la \textbf{Tabla 19-1} (Figura~\ref{fig:tabla19_1} y Tabla~\ref{tab:tabla19_1}).
+
+\subsection*{2. Parámetros del filtro paso banda objetivo y verificación con la Figura 19-8}
+
+Para el filtro deseado:
+\[
+f_0 = 1\text{ kHz} \implies \omega_0 = 2\pi(1000) \approx 6283.185\text{ rad/s},
+\]
+\[
+BW = 200\text{ Hz} \implies B = 2\pi(200) \approx 1256.637\text{ rad/s}.
+\]
+El factor de calidad del filtro es $Q = \dfrac{f_0}{BW} = \dfrac{1000}{200} = 5$, y sus frecuencias de corte a $-3\text{ dB}$ ($f_2 - f_1 = 200\text{ Hz}$ y $\sqrt{f_1 f_2} = 1000\text{ Hz}$) son:
+\[
+f_1 = \frac{-BW + \sqrt{BW^2 + 4 f_0^2}}{2} = 904.99\text{ Hz}, \qquad
+f_2 = \frac{BW + \sqrt{BW^2 + 4 f_0^2}}{2} = 1104.99\text{ Hz}.
+\]
+En la transformación paso banda, la frecuencia normalizada equivalente en la \textbf{Figura 19-8} (curva Butterworth $n=2$) es $\Omega_{\text{LP}} = \dfrac{|f^2 - f_0^2|}{f\cdot BW}$: en $f_1$ y $f_2$ se cumple $\Omega_{\text{LP}} = 1$, por lo que la curva $n=2$ de la Figura 19-8 garantiza exactamente $3.01\text{ dB}$ de atenuación en los bordes de banda y una pendiente de atenuación equivalente a $40\text{ dB/década}$ en $\Omega_{\text{LP}}$ fuera de banda.
+
+\subsection*{3. Desnormalización y valores finales de los componentes}
+
+Como el enunciado no especifica un cambio en las resistencias terminales, se mantiene la normalización de impedancia del prototipo de la Tabla 19-1 ($R_0 = R_s = R_L = 1\ \Omega$). (Para cualquier otra impedancia de referencia $R_0$, basta multiplicar las inductancias por $R_0$ y dividir las capacitancias por $R_0$).
+
+Aplicando las fórmulas de transformación con $L_{\text{LP}} = C_{\text{LP}} = \sqrt{2}$, $\omega_0 = 2\pi(1000)\text{ rad/s}$, $B = 2\pi(200)\text{ rad/s}$ y $R_0 = 1\ \Omega$:
+
+\begin{itemize}
+    \item \textbf{Rama resonante serie ($L_1$ y $C_1$):}
+    \begin{align*}
+    L_1 &= \frac{L_{\text{LP}}\,R_0}{B} = \frac{\sqrt{2}\cdot 1}{2\pi(200)} = 1.12540\times 10^{-3}\text{ H} = \mathbf{1.1254\text{ mH}},\\[4pt]
+    C_1 &= \frac{B}{L_{\text{LP}}\,R_0\,\omega_0^2} = \frac{2\pi(200)}{\sqrt{2}\cdot 1 \cdot (2\pi\cdot 1000)^2} = 22.5079\times 10^{-6}\text{ F} = \mathbf{22.51\;\mu\text{F}}.
+    \end{align*}
+
+    \item \textbf{Tanque resonante paralelo ($C_2$ y $L_2$):}
+    \begin{align*}
+    C_2 &= \frac{C_{\text{LP}}}{B\,R_0} = \frac{\sqrt{2}}{2\pi(200)\cdot 1} = 1125.40\times 10^{-6}\text{ F} = \mathbf{1125.40\;\mu\text{F}} \;\;(\approx 1.1254\text{ mF}),\\[4pt]
+    L_2 &= \frac{B\,R_0}{C_{\text{LP}}\,\omega_0^2} = \frac{2\pi(200)\cdot 1}{\sqrt{2}\cdot (2\pi\cdot 1000)^2} = 22.5079\times 10^{-6}\text{ H} = \mathbf{22.51\;\mu\text{H}}.
+    \end{align*}
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Resumen de componentes del filtro paso banda Butterworth de orden $4$ ($f_0 = 1\text{ kHz}$, $BW = 200\text{ Hz}$, $R_0 = 1\ \Omega$).}
+\label{tab:componentes_pb}
+\begin{tabular}{lcccc}
+\toprule
+Rama del circuito & Elemento & Valor normalizado & Fórmula ($R_0 = 1\ \Omega$) & Valor final ($R_0 = 1\ \Omega$) \\
+\midrule
+Serie & $L_1$ & $\sqrt{2}$ & $L_{\text{LP}} / B$ & $\mathbf{1.1254\text{ mH}}$ \\
+Serie & $C_1$ & $\dfrac{1}{2\sqrt{2}}$ & $B / (L_{\text{LP}}\,\omega_0^2)$ & $\mathbf{22.51\;\mu\text{F}}$ \\[6pt]
+Paralelo & $C_2$ & $\sqrt{2}$ & $C_{\text{LP}} / B$ & $\mathbf{1125.40\;\mu\text{F}}$ \\
+Paralelo & $L_2$ & $\dfrac{1}{2\sqrt{2}}$ & $B / (C_{\text{LP}}\,\omega_0^2)$ & $\mathbf{22.51\;\mu\text{H}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[thick, scale=1.05]
+    % Puertos izquierdo y derecho
+    \draw[fill=white] (0,2.4) circle (2.0pt);
+    \draw[fill=white] (0,0) circle (2.0pt);
+    \draw (0.08,2.4) -- (0.8,2.4);
+
+    % Bobina serie L1
+    \foreach \x in {0.8, 1.2, 1.6, 2.0} {
+        \draw (\x,2.4) arc (180:0:0.2);
+    }
+    \node[above=7pt] at (1.6,2.4) {$L_1 = 1.1254\text{ mH}$};
+    \draw (2.4,2.4) -- (4.5,2.4);
+
+    % Condensador serie C1
+    \draw (4.5,2.05) -- (4.5,2.75);
+    \draw (4.8,2.05) -- (4.8,2.75);
+    \node[above=10pt] at (4.65,2.4) {$C_1 = 22.51\;\mu\text{F}$};
+    \draw (4.8,2.4) -- (7.0,2.4);
+
+    % Rama paralelo: C2 y L2
+    \fill (7.0,2.4) circle (1.8pt);
+    \fill (7.0,0) circle (1.8pt);
+    \draw (7.0,2.4) -- (7.0,2.05);
+    \draw (7.0,0) -- (7.0,0.35);
+    \draw (6.3,2.05) -- (7.7,2.05);
+    \draw (6.3,0.35) -- (7.7,0.35);
+
+    % C2 izquierda (x=6.3)
+    \draw (6.3,2.05) -- (6.3,1.35);
+    \draw (5.95,1.35) -- (6.65,1.35);
+    \draw (5.95,1.05) -- (6.65,1.05);
+    \draw (6.3,1.05) -- (6.3,0.35);
+    \node[left=8pt] at (6.1,1.2) {$C_2 = 1125.40\;\mu\text{F}$};
+
+    % L2 derecha (x=7.7)
+    \draw (7.7,2.05) -- (7.7,1.8);
+    \foreach \y in {1.8, 1.5, 1.2, 0.9} {
+        \draw (7.7,\y) arc (90:-90:0.15);
+    }
+    \draw (7.7,0.6) -- (7.7,0.35);
+    \node[right=8pt] at (7.85,1.2) {$L_2 = 22.51\;\mu\text{H}$};
+
+    % Salida y retorno comun
+    \draw (7.0,2.4) -- (9.8,2.4);
+    \draw (0.08,0) -- (9.8,0);
+    \draw[fill=white] (9.8,2.4) circle (2.0pt);
+    \draw[fill=white] (9.8,0) circle (2.0pt);
+\end{tikzpicture}
+\caption{Estructura final y valores del filtro paso banda Butterworth de orden $4$ ($f_0 = 1\text{ kHz}$, $BW = 200\text{ Hz}$, $R_0 = 1\ \Omega$).}
+\label{fig:circuito_pb}
+\end{figure}
+
+\subsection*{4. Verificación de resonancia y respuesta en frecuencia}
+
+Comprobación de las frecuencias de resonancia de ambas ramas:
+\[
+f_{0,\text{serie}} = \frac{1}{2\pi\sqrt{L_1 C_1}} = \frac{1}{2\pi\sqrt{1.12540\times 10^{-3} \cdot 22.5079\times 10^{-6}}} = 1000.00\text{ Hz},
+\]
+\[
+f_{0,\text{paralelo}} = \frac{1}{2\pi\sqrt{L_2 C_2}} = \frac{1}{2\pi\sqrt{22.5079\times 10^{-6} \cdot 1.12540\times 10^{-3}}} = 1000.00\text{ Hz}.
+\]
+Conectando el filtro entre $R_s = 1\ \Omega$ y $R_L = 1\ \Omega$, la atenuación relativa respecto a $f_0$ es $\alpha(f) = 10\log_{10}\!\left(1 + \left(\dfrac{f^2 - f_0^2}{f\cdot BW}\right)^4\right)$, que se representa en la Figura~\ref{fig:resp_pb}: en $f_1 = 904.99\text{ Hz}$ y $f_2 = 1104.99\text{ Hz}$ vale exactamente $3.01\text{ dB}$ ($BW = f_2 - f_1 = 200.00\text{ Hz}$).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.017cm, y=0.35cm]
+    % Rango x: f de 700 a 1300 Hz -> x_plot = f - 700 (0 a 600)
+    \fill[azul!8] (204.99,0) rectangle (404.99,14.5);
+    \draw[gray!25, thin] (0,0) grid[xstep=50, ystep=2] (600,14.5);
+
+    % Ejes
+    \draw[-{Latex[length=2.5mm]}, thick] (0,0) -- (625,0) node[right] {$f\text{ [Hz]}$};
+    \draw[-{Latex[length=2.5mm]}, thick] (0,0) -- (0,15.5) node[above] {$\alpha(f)\text{ [dB]}$};
+
+    % Ticks X
+    \foreach \f/\xl in {700/0, 800/100, 900/200, 1000/300, 1100/400, 1200/500, 1300/600} {
+        \draw (\xl,0) -- (\xl,-0.35) node[below] {\small $\f$};
+    }
+    % Ticks Y
+    \foreach \y in {0,2,4,6,8,10,12,14} {
+        \draw (0,\y) -- (-8,\y) node[left] {\small $\y$};
+    }
+
+    % Linea 3.01 dB
+    \draw[rojo, dashed, thick] (0,3.01) -- (600,3.01);
+    \node[left, rojo, font=\footnotesize] at (-10,3.01) {$3.01$};
+    \draw[rojo, dotted, thick] (204.99,0) -- (204.99,3.01);
+    \draw[rojo, dotted, thick] (404.99,0) -- (404.99,3.01);
+
+    % Curva alpha(f) = 10*log10(1 + (((f_kHz)^2 - 1)/(f_kHz*0.2))^4), con f_kHz = (\x+700)/1000
+    \draw[azul, very thick, domain=75:535, samples=160]
+        plot (\x, {10*ln(1 + (((((\x+700)/1000)^2 - 1)/(((\x+700)/1000)*0.2))^4))/ln(10)});
+
+    % Puntos clave
+    \fill[rojo] (204.99,3.01) circle (2.2pt);
+    \fill[rojo] (404.99,3.01) circle (2.2pt);
+    \fill[azul] (300,0) circle (2.2pt);
+
+    % Anotacion ancho de banda
+    \draw[{Latex[length=2mm]}-{Latex[length=2mm]}, verde!70!black, thick] (204.99,5.5) -- (404.99,5.5)
+        node[midway, above=2pt, font=\footnotesize] {$BW = f_2 - f_1 = 200\text{ Hz}$};
+    \node[below=14pt, rojo, font=\footnotesize] at (204.99,0) {$f_1=905\text{ Hz}$};
+    \node[below=14pt, rojo, font=\footnotesize] at (404.99,0) {$f_2=1105\text{ Hz}$};
+\end{tikzpicture}
+\caption{Curva de atenuación del filtro paso banda Butterworth de orden $4$ diseñado ($f_0 = 1\text{ kHz}$, $BW = 200\text{ Hz}$).}
+\label{fig:resp_pb}
+\end{figure}
+
+\begin{center}
+\fbox{\parbox{0.96\linewidth}{\small
+\textbf{Observación sobre la hoja de soluciones impresa:} La respuesta rotulada erróneamente como \emph{III.1} en la hoja final del PDF de enunciados ($C_1 = 31.89\;\mu\text{F}$, $L_1 = 0.79\text{ mH}$, $C_2 = 790\;\mu\text{F}$, $L_2 = 31.89\;\mu\text{H}$) corresponde a este problema, pero contiene una errata de cálculo al haberse omitido el factor $\sqrt{2}$ de $L_{\text{LP}} = C_{\text{LP}} = \sqrt{2}$ (usando $1$ en su lugar), lo cual produce una atenuación de solo $0.97\text{ dB}$ en $f_1, f_2$ y un ancho de banda real de $282.8\text{ Hz}$ en vez de los $200\text{ Hz}$ especificados.
+}}
+\end{center}
+
+\end{document}

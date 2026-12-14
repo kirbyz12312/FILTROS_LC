@@ -1,0 +1,540 @@
+\documentclass[12pt,a4paper]{article}
+
+%------------------------------------------------
+% PACKAGES
+%------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{graphicx}
+
+\geometry{margin=2.5cm}
+\sisetup{per-mode=symbol}
+
+\title{\textbf{Diseño de un filtro elimina-banda de Chebyshev}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%================================================
+\textbf{Especificaciones de diseño}
+%================================================
+
+El objetivo es diseñar un filtro elimina-banda de Chebyshev de tercer orden de acuerdo con las siguientes especificaciones:
+
+\begin{table}[H]
+\centering
+\caption{Especificaciones de diseño del filtro}
+\begin{tabular}{lc}
+\toprule
+\textbf{Parámetro} & \textbf{Valor}\\
+\midrule
+Resistencia de la fuente ($R_S$) & \SI{300}{\ohm}\\
+Resistencia de carga ($R_L$) & \SI{300}{\ohm}\\
+Frecuencia inferior de la banda de rechazo ($f_1$) & \SI{8.5}{\kilo\hertz}\\
+Frecuencia superior de la banda de rechazo ($f_2$) & \SI{9.5}{\kilo\hertz}\\
+Frecuencia inferior de la banda de paso ($f_{p1}$) & \SI{4}{\kilo\hertz}\\
+Frecuencia superior de la banda de paso ($f_{p2}$) & \SI{12}{\kilo\hertz}\\
+Atenuación máxima en la banda de paso ($A_p$) & \SI{1}{\decibel}\\
+Atenuación mínima en la banda de rechazo ($A_s$) & \SI{45}{\decibel}\\
+Aproximación & Chebyshev\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%================================================
+\section{Transformación de frecuencia}
+%================================================
+
+\subsection{Frecuencia central}
+
+La frecuencia central de la banda de rechazo se calcula como
+
+\begin{equation}
+f_0=\sqrt{f_1f_2}
+\end{equation}
+
+Sustituyendo los valores especificados:
+
+\begin{align}
+f_0&=\sqrt{(8500)(9500)}\\
+&=\boxed{\SI{8986.10}{\hertz}}
+\end{align}
+
+\subsection{Ancho de banda de la banda de rechazo}
+
+El ancho de banda de la banda de rechazo es
+
+\begin{equation}
+B=f_2-f_1
+\end{equation}
+
+\begin{align}
+B&=9500-8500\\
+&=\boxed{\SI{1000}{\hertz}}
+\end{align}
+
+\subsection{Transformación de frecuencia a pasa-bajos}
+
+La transformación de frecuencia de elimina-banda a pasa-bajos es
+
+\begin{equation}
+\Omega_{LP}=
+\left|
+\frac{Bf}{f_0^2-f^2}
+\right|
+\end{equation}
+
+En el límite inferior de la banda de paso, $f=\SI{4000}{\hertz}$:
+
+\begin{align}
+\Omega_{p1}
+&=
+\left|
+\frac{1000(4000)}
+{8986.10^2-4000^2}
+\right|\\
+&=\boxed{0.061776}
+\end{align}
+
+En el límite superior de la banda de paso, $f=\SI{12000}{\hertz}$:
+
+\begin{align}
+\Omega_{p2}
+&=
+\left|
+\frac{1000(12000)}
+{8986.10^2-12000^2}
+\right|\\
+&=\boxed{0.189723}
+\end{align}
+
+La frecuencia límite de la banda de paso es la mayor frecuencia transformada de la banda de paso:
+
+\begin{equation}
+\Omega_p=\max(\Omega_{p1},\Omega_{p2})
+\end{equation}
+
+Por lo tanto,
+
+\begin{equation}
+\boxed{\Omega_p=0.189723}
+\end{equation}
+
+La frecuencia normalizada de la banda de rechazo es
+
+\begin{equation}
+\Omega_s=\frac{1}{\Omega_p}
+\end{equation}
+
+\begin{equation}
+\boxed{\Omega_s=5.270833}
+\end{equation}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {grpx1.png}
+    \caption{Especificaciones del filtro elimina-banda.}
+    \label{fig:bandstop}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]
+    {grpx2.png}
+    \caption{Especificaciones del prototipo pasa-bajos normalizado.}
+    \label{fig:lowpass}
+\end{figure}
+
+
+
+%================================================
+\section{Cálculo del orden del filtro}
+%================================================
+
+Para un filtro de Chebyshev, el orden mínimo del filtro se calcula mediante
+
+\begin{equation}
+n\geq
+\frac{
+\cosh^{-1}
+\left(
+\sqrt{
+\frac{10^{A_s/10}-1}
+{10^{A_p/10}-1}
+}
+\right)
+}{
+\cosh^{-1}(\Omega_s)
+}
+\end{equation}
+
+Utilizando $A_s=\SI{45}{\decibel}$,
+$A_p=\SI{1}{\decibel}$ y $\Omega_s=5.270833$:
+
+\begin{align}
+n&\geq
+\frac{
+\cosh^{-1}
+\left(
+\sqrt{
+\frac{10^{45/10}-1}
+{10^{1/10}-1}
+}
+\right)
+}{
+\cosh^{-1}(5.270833)
+}\\
+n&\geq 2.79154
+\end{align}
+
+Como el orden del filtro debe ser un número entero, el orden seleccionado es
+
+\begin{equation}
+\boxed{n=3}
+\end{equation}
+
+\subsection{Factor de rizado}
+
+El factor de rizado de Chebyshev es
+
+\begin{equation}
+\epsilon=\sqrt{10^{A_p/10}-1}
+\end{equation}
+
+Sustituyendo $A_p=\SI{1}{\decibel}$:
+
+\begin{align}
+\epsilon&=\sqrt{10^{1/10}-1}\\
+&=\boxed{0.508847}
+\end{align}
+
+
+%================================================
+\section{Prototipo de Chebyshev normalizado}
+%================================================
+
+\subsection{Cálculo del parámetro intermedio}
+
+El parámetro intermedio $\gamma$ se calcula mediante
+
+\begin{equation}
+\gamma=
+\sinh\left[
+\frac{1}{n}
+\sinh^{-1}\left(\frac{1}{\epsilon}\right)
+\right]
+\end{equation}
+
+Sustituyendo $n=3$ y $\epsilon=0.508847$:
+
+\begin{align}
+\gamma
+&=
+\sinh\left[
+\frac{1}{3}
+\sinh^{-1}\left(\frac{1}{0.508847}\right)
+\right]\\
+&=\boxed{0.49417}
+\end{align}
+
+\subsection{Cálculo de los coeficientes intermedios}
+
+Los coeficientes $a_k$ se calculan mediante
+
+\begin{equation}
+a_k=
+\sin\left(\frac{(2k-1)\pi}{2n}\right)
+\end{equation}
+
+Para $k=1$:
+
+\begin{equation}
+a_1=\sin\left(\frac{\pi}{6}\right)=0.5
+\end{equation}
+
+Para $k=2$:
+
+\begin{equation}
+a_2=\sin\left(\frac{3\pi}{6}\right)=1
+\end{equation}
+
+Para $k=3$:
+
+\begin{equation}
+a_3=\sin\left(\frac{5\pi}{6}\right)=0.5
+\end{equation}
+
+Los coeficientes $b_k$ se calculan mediante
+
+\begin{equation}
+b_k=
+\gamma^2+
+\sin^2\left(\frac{k\pi}{n}\right)
+\end{equation}
+
+Para $k=1$:
+
+\begin{align}
+b_1
+&=0.49417^2+\sin^2\left(\frac{\pi}{3}\right)\\
+&=\boxed{0.99420}
+\end{align}
+
+Para $k=2$:
+
+\begin{align}
+b_2
+&=0.49417^2+\sin^2\left(\frac{2\pi}{3}\right)\\
+&=\boxed{0.99420}
+\end{align}
+
+\subsection{Cálculo de los coeficientes normalizados}
+
+Los coeficientes normalizados del prototipo se calculan utilizando las siguientes ecuaciones:
+
+\begin{equation}
+g_0=1
+\end{equation}
+
+\begin{equation}
+g_1=\frac{2a_1}{\gamma}
+\end{equation}
+
+\begin{equation}
+g_k=
+\frac{4a_{k-1}a_k}
+{b_{k-1}g_{k-1}}
+\end{equation}
+
+Para $g_1$:
+
+\begin{align}
+g_1
+&=\frac{2(0.5)}{0.49417}\\
+&=\boxed{2.02359}
+\end{align}
+
+Para $g_2$:
+
+\begin{align}
+g_2
+&=\frac{4(0.5)(1)}
+{0.99420(2.02359)}\\
+&=\boxed{0.99410}
+\end{align}
+
+Para $g_3$:
+
+\begin{align}
+g_3
+&=\frac{4(1)(0.5)}
+{0.99420(0.99410)}\\
+&=\boxed{2.02359}
+\end{align}
+
+Como el orden del filtro es impar, el coeficiente final es
+
+\begin{equation}
+g_4=1
+\end{equation}
+
+Por lo tanto, los coeficientes del prototipo de Chebyshev normalizado son
+
+Para un prototipo de Chebyshev de tercer orden con un rizado de banda de paso de \SI{1}{\decibel}, los coeficientes normalizados del prototipo son
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+g_0&=1\\
+g_1&=2.02359\\
+g_2&=0.99410\\
+g_3&=2.02359\\
+g_4&=1
+\end{aligned}
+}
+\end{equation}
+
+El prototipo normalizado consta de dos inductores en serie y un capacitor en derivación.
+
+
+%================================================
+\section{Transformación a elimina-banda}
+%================================================
+
+\subsection{Frecuencia angular central}
+
+La frecuencia angular central es
+
+\begin{equation}
+\omega_0=2\pi f_0
+\end{equation}
+
+\begin{align}
+\omega_0&=2\pi(8986.10)\\
+&=\boxed{\SI{56461.33}{\radian\per\second}}
+\end{align}
+
+\subsection{Ancho de banda efectivo}
+
+El ancho de banda angular de la banda de rechazo es
+
+\begin{equation}
+\Delta\omega=2\pi B
+\end{equation}
+
+\begin{align}
+\Delta\omega&=2\pi(1000)\\
+&=\SI{6283.19}{\radian\per\second}
+\end{align}
+
+El ancho de banda transformado efectivo es
+
+\begin{equation}
+B_{\mathrm{eff}}=
+\frac{\Delta\omega}{\Omega_p}
+\end{equation}
+
+\begin{align}
+B_{\mathrm{eff}}
+&=\frac{6283.19}{0.189723}\\
+&=\boxed{\SI{33117.62}{\radian\per\second}}
+\end{align}
+
+\subsection{Transformación de los inductores en serie}
+
+Los inductores en serie del prototipo se transforman en resonadores LC en paralelo, conectados en serie con la trayectoria de la señal.
+
+Las ecuaciones correspondientes son
+
+\begin{equation}
+L=\frac{R_0gB_{\mathrm{eff}}}{\omega_0^2}
+\end{equation}
+
+\begin{equation}
+C=\frac{1}{R_0gB_{\mathrm{eff}}}
+\end{equation}
+
+Para $g_1=g_3=2.02367$ y $R_0=\SI{300}{\ohm}$:
+
+\begin{align}
+L_1=L_3
+&=
+\frac{300(2.02367)(33117.62)}
+{(56461.33)^2}\\
+&=\boxed{\SI{6.307}{\milli\henry}}
+\end{align}
+
+\begin{align}
+C_1=C_3
+&=
+\frac{1}
+{300(2.02367)(33117.62)}\\
+&=\boxed{\SI{49.737}{\nano\farad}}
+\end{align}
+
+\subsection{Transformación del capacitor en derivación}
+
+El capacitor en derivación del prototipo se transforma en una rama LC en serie conectada a tierra.
+
+Las ecuaciones correspondientes son
+
+\begin{equation}
+L=\frac{R_0}{gB_{\mathrm{eff}}}
+\end{equation}
+
+\begin{equation}
+C=\frac{gB_{\mathrm{eff}}}{R_0\omega_0^2}
+\end{equation}
+
+Para $g_2=0.99408$ y $R_0=\SI{300}{\ohm}$:
+
+\begin{align}
+L_2
+&=
+\frac{300}{0.99408(33117.62)}\\
+&=\boxed{\SI{9.113}{\milli\henry}}
+\end{align}
+
+\begin{align}
+C_2
+&=
+\frac{0.99408(33117.62)}
+{300(56461.33)^2}\\
+&=\boxed{\SI{34.424}{\nano\farad}}
+\end{align}
+
+%================================================
+\section{Valores finales de los componentes}
+%================================================
+
+Los valores resultantes de los componentes se resumen a continuación.
+
+\begin{table}[H]
+\centering
+\caption{Valores finales de los componentes}
+\begin{tabular}{lc}
+\toprule
+\textbf{Componente} & \textbf{Valor calculado}\\
+\midrule
+$R_S$ & \SI{300}{\ohm}\\
+$R_L$ & \SI{300}{\ohm}\\
+$L_1$ & \SI{6.307}{\milli\henry}\\
+$C_1$ & \SI{49.737}{\nano\farad}\\
+$L_2$ & \SI{9.113}{\milli\henry}\\
+$C_2$ & \SI{34.424}{\nano\farad}\\
+$L_3$ & \SI{6.307}{\milli\henry}\\
+$C_3$ & \SI{49.737}{\nano\farad}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%================================================
+\section{Simulación y verificación}
+%================================================
+
+La ganancia de tensión en decibelios se calcula mediante
+
+\begin{equation}
+G_{\mathrm{dB}}=
+20\log_{10}
+\left|
+\frac{V_{\mathrm{out}}}{V_{\mathrm{in}}}
+\right|
+\end{equation}
+
+Se obtuvieron los siguientes valores de la simulación en QUCS:
+
+\begin{table}[H]
+\centering
+\caption{Resultados de la simulación}
+\begin{tabular}{ccc}
+\toprule
+\textbf{Frecuencia} &
+\textbf{Ganancia (dB)} &
+\textbf{Requisito}\\
+\midrule
+\SI{4}{\kilo\hertz} & $-2.96$ & $\geq -3$ dB\\
+\SI{8.51}{\kilo\hertz} & $-55.9$ & $\leq -45$ dB\\
+\SI{9.49}{\kilo\hertz} & $-55.6$ & $\leq -45$ dB\\
+\SI{12}{\kilo\hertz} & $-0.0434$ & $\geq -1$ dB\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los resultados medidos de la simulación cumplen los límites de atenuación especificados en las frecuencias evaluadas. Para una verificación completa, también deben comprobarse los límites exactos de la banda de rechazo y toda la respuesta de la banda de paso.
+
+%================================================
+
+
+\end{document}

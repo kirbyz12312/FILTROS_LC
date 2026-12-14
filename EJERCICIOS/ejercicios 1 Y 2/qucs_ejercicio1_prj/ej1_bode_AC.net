@@ -1,0 +1,9 @@
+# Qucs 0.0.19  C:/franco/2026-2/señales y sistemas/ejercicios/qucs_ejercicio1_prj/ej1_bode_AC.sch
+
+Vac:V1 Vg gnd U="1 V" f="1 kHz" Phase="0" Theta="0"
+R:Rg Vg _net0 R="1 kOhm" Temp="26.85" Tc1="0.0" Tc2="0.0" Tnom="26.85"
+L:L1 _net0 Vout L="873.261 mH" I=""
+C:C2 gnd Vout C="27.730 nF" V=""
+R:RL gnd Vout R="4 kOhm" Temp="26.85" Tc1="0.0" Tc2="0.0" Tnom="26.85"
+.AC:AC1 Type="log" Start="100 Hz" Stop="10 kHz" Points="401" Noise="no"
+Eqn:Eqn1 Gan_dB="dB(Vout.v/Vg.v)" Aten_rel_dB="-dB(Vout.v/(0.8*Vg.v))" Export="yes"

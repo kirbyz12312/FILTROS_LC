@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Filtros Pasivos LC y Práctica 2 MATLAB — UNSA EPIT</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <!-- Highlight.js CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/atom-one-dark.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/common.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient RF Background & Animated Canvas -->
+  <div class="rf-bg" aria-hidden="true">
+    <div class="rf-grid"></div>
+    <div class="rf-glow rf-glow-1"></div>
+    <div class="rf-glow rf-glow-2"></div>
+    <div class="rf-glow rf-glow-3"></div>
+  </div>
+  <canvas id="bg-signals-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Navigation & Status HUD -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <button id="btn-sidebar-toggle" class="hud-btn" title="Índice de Diapositivas (M)" aria-label="Abrir índice">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+        <span class="hud-btn-label">Índice</span>
+      </button>
+      <div class="hud-brand">
+        <span class="hud-dot"></span>
+        <span>UNSA · EPIT · SEÑALES Y SISTEMAS</span>
+      </div>
+    </div>
+
+    <div class="hud-center" id="hud-current-topic">Portada Institucional</div>
+
+    <div class="hud-right">
+      <div class="slide-counter" id="slide-counter">01 / 10</div>
+      <button id="btn-fullscreen" class="hud-btn" title="Pantalla completa (F)" aria-label="Pantalla completa">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </header>
+
+  <!-- Sidebar Index -->
+  <aside id="sidebar-index" class="sidebar-index" aria-label="Índice de temas">
+    <div class="sidebar-header">
+      <div>
+        <span class="sidebar-kicker">EXPOSICIÓN UNIVERSITARIA</span>
+        <h2>Mapa de Contenidos</h2>
+      </div>
+      <button id="btn-sidebar-close" class="hud-btn icon-only" aria-label="Cerrar índice">&times;</button>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <button class="nav-item active" data-goto="0">
+        <span class="nav-badge">00</span>
+        <div class="nav-meta"><strong>Portada Principal</strong><small>UNSA · EPIT · Equipo</small></div>
+      </button>
+      <button class="nav-item" data-goto="1">
+        <span class="nav-badge">III.1</span>
+        <div class="nav-meta"><strong>Ej. III.1: Diseño Paso a Paso</strong><small>Paso Bajo Butterworth ($R_g \neq R_L$)</small></div>
+      </button>
+      <button class="nav-item" data-goto="2">
+        <span class="nav-badge badge-green">SIM1</span>
+        <div class="nav-meta"><strong>Ej. III.1: Simulación Qucs</strong><small>Bode AC, Transitorios 1k/3k y Mixta</small></div>
+      </button>
+      <button class="nav-item" data-goto="3">
+        <span class="nav-badge">III.2</span>
+        <div class="nav-meta"><strong>Ej. III.2: Diseño Paso a Paso</strong><small>Paso Banda Butterworth Orden 4</small></div>
+      </button>
+      <button class="nav-item" data-goto="4">
+        <span class="nav-badge badge-green">SIM2</span>
+        <div class="nav-meta"><strong>Ej. III.2: Simulación Qucs</strong><small>$|S_{21}|_{\text{dB}}$ Interactivo y Dual $\pi$</small></div>
+      </button>
+      <button class="nav-item" data-goto="5">
+        <span class="nav-badge">III.3</span>
+        <div class="nav-meta"><strong>Ej. III.3: Diseño Paso a Paso</strong><small>Banda Eliminada Chebyshev ($n=3$)</small></div>
+      </button>
+      <button class="nav-item" data-goto="6">
+        <span class="nav-badge badge-green">SIM3</span>
+        <div class="nav-meta"><strong>Ej. III.3: Simulación Qucs</strong><small>TEST1.dat Interactivo y Capturas</small></div>
+      </button>
+      <button class="nav-item" data-goto="7">
+        <span class="nav-badge badge-purple">P2-A</span>
+        <div class="nav-meta"><strong>Práctica 2: Sistemas y Filtros</strong><small>MATLAB Ejemplos 1–5 + RLC</small></div>
+      </button>
+      <button class="nav-item" data-goto="8">
+        <span class="nav-badge badge-purple">P2-B</span>
+        <div class="nav-meta"><strong>Práctica 2: Ruido y PSD</strong><small>MATLAB Ejemplos 6–10 + Simulador</small></div>
+      </button>
+      <button class="nav-item" data-goto="9">
+        <span class="nav-badge badge-purple">FIN</span>
+        <div class="nav-meta"><strong>Síntesis y Conclusiones</strong><small>Comparativa LC &amp; MATLAB</small></div>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p>Atajos: <kbd>←</kbd> <kbd>→</kbd> <kbd>Espacio</kbd> · <kbd>M</kbd> Índice · <kbd>F</kbd> Pantalla completa · Clic en imagen = Zoom</p>
+    </div>
+  </aside>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <!-- Main Slide Deck -->
+  <main id="slides-deck" class="slides-deck">
+
+    <!-- ==================== SLIDE 0: PORTADA ==================== -->
+    <section class="slide active" data-slide="0" data-topic="Portada Institucional">
+      <div class="slide-inner cover-layout">
+        <div class="institutional-header glass-card">
+          <div class="logo-slot" title="Escudo UNSA">
+            <img src="logos/Escudo_UNSA.png" alt="Logo UNSA" class="inst-logo" />
+          </div>
+
+          <div class="inst-text">
+            <span class="inst-univ">Universidad Nacional de San Agustín de Arequipa (UNSA)</span>
+            <span class="inst-fac">Facultad de Ingeniería de Producción y Servicios · Curso: Señales y Sistemas</span>
+            <span class="inst-school">Escuela Profesional de Ingeniería de Telecomunicaciones (EPIT)</span>
+          </div>
+
+          <div class="logo-slot" title="Escudo EPIT">
+            <svg viewBox="0 0 100 100" width="66" height="66" aria-label="EPIT">
+              <circle cx="50" cy="50" r="44" fill="#0B1325" stroke="#38BDF8" stroke-width="3" />
+              <path d="M22 60 Q36 40 50 60 T78 60" fill="none" stroke="#A855F7" stroke-width="3" />
+              <text x="50" y="44" text-anchor="middle" fill="#F8FAFC" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="22">EPIT</text>
+              <text x="50" y="77" text-anchor="middle" fill="#38BDF8" font-family="Inter, sans-serif" font-size="7.5" font-weight="600">TELECOM</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="cover-hero">
+          <div class="hero-kicker">
+            <span class="pulse-dot"></span>
+            SÍNTESIS DE REDES PASIVAS LC · SIMULACIÓN QUCS · MATLAB
+          </div>
+          <h1 class="cover-title">
+            Filtros Pasivos LC y Sistemas LTI con Ruido<br />
+            <span class="cover-subtitle-span">Resolución Paso a Paso (Ejercicios III.1–III.3) y Práctica 2 en MATLAB</span>
+          </h1>
+        </div>
+
+        <!-- Direct Access to Modules -->
+        <div>
+          <div class="section-label-row" style="margin-bottom:8px;">
+            <span>UNIDADES DE EXPOSICIÓN</span>
+            <span class="hint-click">Haz clic en cualquier bloque para saltar directamente</span>
+          </div>
+          <div class="modules-grid">
+            <button class="member-card glass-card" data-goto="1">
+              <span class="block-badge">Ejercicio III.1</span>
+              <h3 class="member-name">Paso Bajo Butterworth</h3>
+              <p class="member-topic">Síntesis de Darlington ($R_g \neq R_L$), inmitancia $F(s)$ y simulaciones Qucs AC/Transitorias.</p>
+            </button>
+            <button class="member-card glass-card" data-goto="3">
+              <span class="block-badge">Ejercicio III.2</span>
+              <h3 class="member-name">Paso Banda Orden 4</h3>
+              <p class="member-topic">Transformación de frecuencias, Tabla 19-1, parámetro $S_{21}$ interactivo y topología dual.</p>
+            </button>
+            <button class="member-card glass-card" data-goto="5">
+              <span class="block-badge">Ejercicio III.3</span>
+              <h3 class="member-name">Banda Eliminada Chebyshev</h3>
+              <p class="member-topic">Prototipo $n=3$, polinomio $d(s)$, transformación a $300\ \Omega$ y simulación TEST1 en Qucs.</p>
+            </button>
+            <button class="member-card glass-card" data-goto="7">
+              <span class="block-badge badge-sim">Práctica 2 MATLAB</span>
+              <h3 class="member-name">Sistemas, Filtros y Ruido</h3>
+              <p class="member-topic">10 códigos MATLAB, filtros ideales/Butterworth, `randn`/`wgn`/`awgn` y simulador PSD.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Team & Instructor -->
+        <div>
+          <div class="section-label-row" style="margin-bottom:8px;">
+            <span>EQUIPO DE TRABAJO · DOCENTE: HUATTA BEDREGAL, ASENCIO ALEJANDRO</span>
+            <span>Arequipa, Perú · 2026</span>
+          </div>
+          <div class="members-grid">
+            <div class="member-card static-card glass-card"><h3 class="member-name">Gutierrez Barrionuevo, Henry Andre</h3></div>
+            <div class="member-card static-card glass-card"><h3 class="member-name">Gutierrez Ccolque, Franco Arturo</h3></div>
+            <div class="member-card static-card glass-card"><h3 class="member-name">Quispe Flores, Benjamín Eduardo</h3></div>
+            <div class="member-card static-card glass-card"><h3 class="member-name">Quispe Yncarroque, Alex Cesar</h3></div>
+            <div class="member-card static-card glass-card"><h3 class="member-name">Uturunco Cuela, Zaul Francisco</h3></div>
+            <div class="member-card static-card glass-card"><h3 class="member-name">Villalta Checalla, Gianluigi Jeremy</h3></div>
+          </div>
+        </div>
+
+        <div class="cover-cta-row">
+          <button class="btn-primary-glow" data-goto="1">
+            <span>Comenzar Exposición</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6" /></svg>
+          </button>
+          <span class="keyboard-hint">Usa <kbd>←</kbd> <kbd>→</kbd> para navegar · Haz clic en cualquier imagen para hacer <strong>Zoom</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 1: EJERCICIO III.1 DISEÑO ==================== -->
+    <section class="slide" data-slide="1" data-topic="Ejercicio III.1 — Diseño Paso a Paso">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="presenter-pill"><span class="pill-tag">EJERCICIO III.1</span><span>Filtro Paso Bajo Butterworth con Terminaciones Desiguales ($R_g \neq R_L$)</span></div>
+            <h2 class="slide-title">Resolución Paso a Paso: Síntesis de Inmitancia $F(s)$</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="chip-info">$R_g = 1\text{ k}\Omega$ · $R_L = 4\text{ k}\Omega$</span>
+            <span class="chip-green">$f_p = 1\text{ kHz}\ (\le 2\text{ dB})$</span>
+            <span class="chip-red">$f_s = 3\text{ kHz}\ (\ge 12\text{ dB})$</span>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Left Column: Enunciado + Circuito + Recursos Zoomables -->
+          <div class="col-stack">
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title">Enunciado y Convención en CC</h3>
+                <span class="chip-amber">Orden $n = 2$</span>
+              </div>
+              <p>Diseñar un filtro LC paso bajo Butterworth entre $R_g = 1\text{ k}\Omega$ y $R_L = 4\text{ k}\Omega$ con atenuación $&lt; 2\text{ dB}$ hasta $f_p = 1\text{ kHz}$ y $&gt; 12\text{ dB}$ desde $f_s = 3\text{ kHz}$, considerando solución de fase mínima.</p>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">Atenuación relativa al nivel CC ($\omega=0$) y pérdida por desadaptación</span>
+                $$\alpha(\omega) = 10\log_{10}\!\left(\frac{|t(0)|^2}{|t(j\omega)|^2}\right) = 10\log_{10}\!\left(1+\left(\frac{\omega}{\omega_c}\right)^{2n}\right), \quad K = |t(0)|^2 = \frac{4 R_g R_L}{(R_g+R_L)^2} = \frac{16}{25} = 0.64$$
+              </div>
+            </div>
+
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title">Circuito Realizado ($f_c = 1143.49\text{ Hz}$ vs Margen $1300\text{ Hz}$)</h3>
+                <div style="display:flex; gap:6px;">
+                  <button class="step-tab-btn active" data-ej1-mode="limit">Límite $f_c=1143.5\text{ Hz}$</button>
+                  <button class="step-tab-btn" data-ej1-mode="margin">Margen $f_c=1300\text{ Hz}$</button>
+                </div>
+              </div>
+              <div class="circuit-box">
+                <svg class="circuit-svg" viewBox="0 0 640 190" aria-label="Circuito Filtro Paso Bajo Ejercicio III.1">
+                  <!-- Ground line -->
+                  <line x1="55" y1="155" x2="545" y2="155" stroke="#64748B" stroke-width="2.5" />
+                  <!-- Source -->
+                  <line x1="55" y1="155" x2="55" y2="112" stroke="#E2E8F0" stroke-width="2.2" />
+                  <circle cx="55" cy="92" r="20" fill="#0B1325" stroke="#22D3EE" stroke-width="2.2" />
+                  <text x="55" y="97" text-anchor="middle" fill="#22D3EE" font-family="Space Grotesk" font-size="18">~</text>
+                  <text x="24" y="96" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono" font-size="12">Eg</text>
+                  <line x1="55" y1="72" x2="55" y2="42" stroke="#E2E8F0" stroke-width="2.2" />
+                  <line x1="55" y1="42" x2="105" y2="42" stroke="#E2E8F0" stroke-width="2.2" />
+                  <!-- Rg -->
+                  <polyline points="105,42 115,42 122,30 132,54 142,30 152,54 162,30 172,54 178,42 195,42" fill="none" stroke="#F59E0B" stroke-width="2.4" />
+                  <text x="147" y="22" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="12" font-weight="700">Rg = 1 kΩ</text>
+                  <!-- L1 -->
+                  <line x1="195" y1="42" x2="245" y2="42" stroke="#E2E8F0" stroke-width="2.2" />
+                  <path d="M245,42 a12,12 0 0,1 24,0 a12,12 0 0,1 24,0 a12,12 0 0,1 24,0 a12,12 0 0,1 24,0" fill="none" stroke="#C084FC" stroke-width="2.6" />
+                  <text id="svg-ej1-l1" x="293" y="20" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono" font-size="12.5" font-weight="700">L₁ = 873.26 mH</text>
+                  <line x1="341" y1="42" x2="415" y2="42" stroke="#E2E8F0" stroke-width="2.2" />
+                  <!-- C2 shunt -->
+                  <circle cx="415" cy="42" r="4" fill="#22D3EE" />
+                  <circle cx="415" cy="155" r="4" fill="#22D3EE" />
+                  <line x1="415" y1="42" x2="415" y2="86" stroke="#E2E8F0" stroke-width="2.2" />
+                  <line x1="393" y1="86" x2="437" y2="86" stroke="#22D3EE" stroke-width="3" />
+                  <line x1="393" y1="98" x2="437" y2="98" stroke="#22D3EE" stroke-width="3" />
+                  <line x1="415" y1="98" x2="415" y2="155" stroke="#E2E8F0" stroke-width="2.2" />
+                  <text id="svg-ej1-c2" x="342" y="100" text-anchor="middle" fill="#67E8F9" font-family="JetBrains Mono" font-size="12.5" font-weight="700">C₂ = 27.73 nF</text>
+                  <!-- RL -->
+                  <line x1="415" y1="42" x2="515" y2="42" stroke="#E2E8F0" stroke-width="2.2" />
+                  <circle cx="515" cy="42" r="4" fill="#10B981" />
+                  <circle cx="515" cy="155" r="4" fill="#10B981" />
+                  <polyline points="515,42 515,62 504,68 526,78 504,88 526,98 504,108 526,118 515,124 515,155" fill="none" stroke="#10B981" stroke-width="2.4" />
+                  <text x="568" y="96" text-anchor="middle" fill="#6EE7B7" font-family="JetBrains Mono" font-size="12" font-weight="700">RL = 4 kΩ</text>
+                  <!-- Output terminals -->
+                  <line x1="515" y1="42" x2="545" y2="42" stroke="#E2E8F0" stroke-width="2" />
+                  <circle cx="545" cy="42" r="4" fill="#030712" stroke="#F8FAFC" stroke-width="2" />
+                  <circle cx="545" cy="155" r="4" fill="#030712" stroke="#F8FAFC" stroke-width="2" />
+                  <text x="562" y="47" fill="#F8FAFC" font-family="JetBrains Mono" font-size="12">+ Vout</text>
+                </svg>
+                <div class="small-note" id="ej1-circuit-note">Límite exacto: $\alpha(1\text{ kHz}) = 2.000\text{ dB}$, $\alpha(3\text{ kHz}) = 16.846\text{ dB}$.</div>
+              </div>
+            </div>
+
+            <!-- Reference Resources with Zoom -->
+            <div class="media-grid-2">
+              <div class="zoom-card" data-zoom-src="figuras/figura_19_8.png" data-zoom-title="Figura 19-8: Características de atenuación Butterworth (Zverev)">
+                <img src="figuras/figura_19_8.png" alt="Figura 19-8 Butterworth" />
+                <div class="zoom-card-caption"><span>Figura 19-8 (Zverev)</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card" data-zoom-src="figuras/tabla_19_1.png" data-zoom-title="Tabla 19-1: Valores normalizados Butterworth LC (terminaciones 1 Ω)">
+                <img src="figuras/tabla_19_1.png" alt="Tabla 19-1 Butterworth" />
+                <div class="zoom-card-caption"><span>Tabla 19-1 (Prototipos)</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Step-by-Step Interactive Solver -->
+          <div class="glass-card panel">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Desarrollo Analítico Paso a Paso</h3>
+              <span class="chip-info">Haz clic en cada apartado</span>
+            </div>
+
+            <div class="step-tabs" data-group="ej1-steps">
+              <button class="step-tab-btn active" data-step="ej1-a">a) Plantilla</button>
+              <button class="step-tab-btn" data-step="ej1-b">b) Orden y $|\rho(\omega)|^2$</button>
+              <button class="step-tab-btn" data-step="ej1-c">c) Inmitancia $F(s)$</button>
+              <button class="step-tab-btn" data-step="ej1-d">d) Síntesis y Valores</button>
+            </div>
+
+            <div class="step-pane active" id="ej1-a">
+              <p><strong>Apartado a) Plantilla de especificaciones del filtro paso bajo:</strong></p>
+              <ul class="clean-list">
+                <li><strong>Banda de paso:</strong> $0 \le f \le f_p = 1\text{ kHz}$ ($\omega_p = 6283.19\text{ rad/s}$) con $A_{\text{máx}} = 2\text{ dB}$.</li>
+                <li><strong>Banda de supresión:</strong> $f \ge f_s = 3\text{ kHz}$ ($\omega_s = 18849.56\text{ rad/s}$) con $A_{\text{mín}} = 12\text{ dB}$.</li>
+              </ul>
+              <div class="math-box cyan-formula">
+                <span class="formula-label">Frecuencias de corte admisibles (curva n=2 de la Figura 19-8)</span>
+                $$\Omega_p = 0.8745 \Rightarrow f_c \ge \frac{1000}{0.8745} = 1143.49\text{ Hz}; \qquad \Omega_s = 1.9630 \Rightarrow f_c \le \frac{3000}{1.9630} = 1528.26\text{ Hz}$$
+              </div>
+              <div class="importance-card" style="margin-top:10px;">
+                <h4>Intervalo válido de diseño</h4>
+                <p>Cualquier $f_c \in [1143.49\text{ Hz},\; 1528.26\text{ Hz}]$ con orden $n=2$ satisface simultáneamente la banda de paso y la banda de rechazo.</p>
+              </div>
+            </div>
+
+            <div class="step-pane" id="ej1-b">
+              <p><strong>Apartado b) Determinación del orden $n$ y de $|\rho(\omega)|^2$:</strong></p>
+              <div class="math-box">
+                <span class="formula-label">1. Factor $\varepsilon$ y orden mínimo</span>
+                $$\varepsilon^2 = 10^{0.2}-1 = 0.584893 \implies n \ge \frac{\log_{10}\!\left(\frac{10^{1.2}-1}{10^{0.2}-1}\right)}{2\log_{10}(3)} = \frac{1.404623}{0.954243} = 1.4720 \implies \boxed{n = 2}$$
+              </div>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">2. Coeficiente de reflexión al cuadrado ($|t(0)|^2 = 0.64$)</span>
+                $$|t(j\Omega)|^2 = \frac{0.64}{1+\Omega^4} \implies |\rho(\Omega)|^2 = 1 - |t(j\Omega)|^2 = \boxed{\frac{0.36 + (\omega/\omega_c)^4}{1 + (\omega/\omega_c)^4}}$$
+              </div>
+              <p class="small-note">En el límite exacto ($f_c = 1143.49\text{ Hz}$), equivale a $|\rho(\omega)|^2 = \dfrac{0.36 + 0.584893(\omega/\omega_p)^4}{1 + 0.584893(\omega/\omega_p)^4}$.</p>
+            </div>
+
+            <div class="step-pane" id="ej1-c">
+              <p><strong>Apartado c) Obtención de $F(s)$ para solución de fase mínima:</strong></p>
+              <p>Sustituyendo $\Omega = \lambda/j$ ($\lambda = s/\omega_c$), la continuación analítica es $\rho(\lambda)\rho(-\lambda) = \dfrac{\lambda^4 + 0.36}{\lambda^4 + 1}$.</p>
+              <div class="math-box">
+                <span class="formula-label">1. Factorización de polos y ceros en el Semiplano Izquierdo (SPI)</span>
+                $$\rho(\lambda) = +\frac{\lambda^2 + \sqrt{1.2}\,\lambda + 0.6}{\lambda^2 + \sqrt{2}\,\lambda + 1} \approx \frac{\lambda^2 + 1.09545\,\lambda + 0.6}{\lambda^2 + 1.41421\,\lambda + 1} \quad \left(\rho(0) = \frac{R_L-R_g}{R_L+R_g} = +0.6\right)$$
+              </div>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">2. Función Inmitancia (Impedancia de entrada normalizada y real)</span>
+                $$F(\lambda) = z_1(\lambda) = \frac{1+\rho(\lambda)}{1-\rho(\lambda)} = \boxed{\frac{2\lambda^2 + 2.50966\,\lambda + 1.6}{0.31877\,\lambda + 0.4}}, \quad Z_1(s) = 1000\,F\!\left(\frac{s}{\omega_c}\right)$$
+              </div>
+            </div>
+
+            <div class="step-pane" id="ej1-d">
+              <p><strong>Apartado d) Síntesis en escalera y desnormalización:</strong></p>
+              <div class="math-box">
+                <span class="formula-label">1. Extracción por división continua de $z_1(\lambda)$</span>
+                $$L_{1n} = \lim_{\lambda\to\infty}\frac{z_1(\lambda)}{\lambda} = \frac{2}{0.31877} = \mathbf{6.27415\text{ H}}; \quad y_2(\lambda) = \frac{0.31877\,\lambda + 0.4}{1.6} = \mathbf{0.19923}\,\lambda + \frac{1}{4}$$
+              </div>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">2. Valores reales ($R_0 = R_g = 1000\ \Omega$, $\omega_c = 2\pi(1143.49)\text{ rad/s}$)</span>
+                $$L_1 = L_{1n}\frac{R_g}{\omega_c} = \mathbf{873.26\text{ mH}}, \qquad C_2 = \frac{C_{2n}}{R_g\omega_c} = \mathbf{27.73\text{ nF}}$$
+              </div>
+              <div class="callout-stat">
+                <strong>¿Por qué no se usa directo Tabla 19-1?</strong> La Tabla 19-1 ($L_1=C_2=1.4142$) asume $R_g=R_L=1\ \Omega$. Al ser $R_L/R_g = 4$, Darlington adapta los elementos para absorber la desadaptación sin transformador.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: EJERCICIO III.1 SIMULACIÓN ==================== -->
+    <section class="slide" data-slide="2" data-topic="Ejercicio III.1 — Simulación Interactiva y Qucs">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="presenter-pill pill-sim"><span class="pill-tag">SIMULACIÓN QUCS</span><span>Ejercicio III.1 · Datos reales .dat y Capturas</span></div>
+            <h2 class="slide-title">Verificación en Frecuencia (AC) y Dominio Temporal (Transitorio)</h2>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="step-tab-btn active" data-ej1-chart="bode">Bode AC (ej1_bode_AC.dat)</button>
+            <button class="step-tab-btn" data-ej1-chart="osc1k">Transitorio 1 kHz</button>
+            <button class="step-tab-btn" data-ej1-chart="osc3k">Transitorio 3 kHz</button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Interactive Chart from Qucs .dat -->
+          <div class="col-stack">
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title" id="ej1-chart-title">Gráfica Interactiva: Respuesta AC Qucs (100 Hz – 10 kHz)</h3>
+                <span class="chip-info" id="ej1-chart-chip">Mueve el cursor para medir</span>
+              </div>
+              <div class="canvas-wrap h-260">
+                <canvas id="canvas-ej1-sim"></canvas>
+                <canvas class="canvas-hover-overlay"></canvas>
+                <div class="chart-tooltip"></div>
+                <span class="canvas-hover-hint">Pasa el cursor sobre la curva para leer valores exactos</span>
+              </div>
+            </div>
+
+            <div class="glass-card panel">
+              <h3 class="panel-title">Comparativa Teórica vs Simulación Qucs</h3>
+              <div class="table-wrap">
+                <table class="rf-table">
+                  <thead>
+                    <tr><th>Frecuencia</th><th>Teórico $\alpha_{\text{rel}}$</th><th>Qucs AC ($\alpha_{\text{rel}}$)</th><th>Qucs Transitorio</th><th>Estado</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>$1000\text{ Hz}$ ($f_p$)</td><td>$2.000\text{ dB}$</td><td>$2.000\text{ dB}$</td><td>$V_{\text{out,pico}}=6.355\text{ V}$</td><td><span class="chip-green">$\le 2\text{ dB}$ OK</span></td></tr>
+                    <tr><td>$1143.5\text{ Hz}$ ($f_c$)</td><td>$3.010\text{ dB}$</td><td>$3.046\text{ dB}$ ($1148\text{ Hz}$)</td><td>---</td><td><span class="chip-info">Corte $-3\text{ dB}$</span></td></tr>
+                    <tr><td>$3000\text{ Hz}$ ($f_s$)</td><td>$16.846\text{ dB}$</td><td>$16.763\text{ dB}$ ($2985\text{ Hz}$)</td><td>$V_{\text{out,pico}}=1.152\text{ V}$</td><td><span class="chip-green">$\ge 12\text{ dB}$ OK</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zoomable Simulation Captures -->
+          <div class="glass-card panel">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Capturas de Simulación y Gráficas Qucs</h3>
+              <span class="chip-amber">Clic en cualquier imagen = Zoom</span>
+            </div>
+            <div class="media-grid">
+              <div class="zoom-card" data-zoom-src="figuras/ej1_resultado_circuito.jpeg" data-zoom-title="Qucs: Esquemático señal mixta (500 Hz + 5 kHz)">
+                <img src="figuras/ej1_resultado_circuito.jpeg" alt="Esquemático señal mixta Qucs" />
+                <div class="zoom-card-caption"><span>Esquemático Señal Mixta</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card" data-zoom-src="figuras/ej1_resultado_grafica.jpeg" data-zoom-title="Qucs: Filtrado temporal de señal compuesta (500 Hz pasa, 5 kHz atenuada)">
+                <img src="figuras/ej1_resultado_grafica.jpeg" alt="Gráfica señal mixta Qucs" />
+                <div class="zoom-card-caption"><span>Salida Señal Mixta</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card" data-zoom-src="figuras/ej1_bode_ac_qucs.png" data-zoom-title="Qucs AC: Atenuación relativa y Ganancia total">
+                <img src="figuras/ej1_bode_ac_qucs.png" alt="Bode AC Qucs" />
+                <div class="zoom-card-caption"><span>Bode AC (.dat)</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card" data-zoom-src="figuras/ej1_osciloscopio_1khz_qucs.png" data-zoom-title="Qucs Transitorio a fp = 1 kHz">
+                <img src="figuras/ej1_osciloscopio_1khz_qucs.png" alt="Osciloscopio 1 kHz" />
+                <div class="zoom-card-caption"><span>Osciloscopio 1 kHz</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card" data-zoom-src="figuras/ej1_osciloscopio_3khz_qucs.png" data-zoom-title="Qucs Transitorio a fs = 3 kHz">
+                <img src="figuras/ej1_osciloscopio_3khz_qucs.png" alt="Osciloscopio 3 kHz" />
+                <div class="zoom-card-caption"><span>Osciloscopio 3 kHz</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: EJERCICIO III.2 DISEÑO ==================== -->
+    <section class="slide" data-slide="3" data-topic="Ejercicio III.2 — Diseño Paso a Paso">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="presenter-pill"><span class="pill-tag">EJERCICIO III.2</span><span>Filtro Paso Banda Butterworth de Orden 4 por Transformación de Frecuencias</span></div>
+            <h2 class="slide-title">Transformación Paso Bajo $\rightarrow$ Paso Banda ($f_0 = 1\text{ kHz}$, $BW = 200\text{ Hz}$)</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="chip-info">$Q = f_0/BW = 5$</span>
+            <span class="chip-green">$f_1 = 904.99\text{ Hz}$ · $f_2 = 1104.99\text{ Hz}$</span>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="col-stack">
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title">Enunciado y Prototipo Paso Banda Dado</h3>
+                <span class="chip-info">$\omega_{0p}=\sqrt{2}$, $B_p=1$</span>
+              </div>
+              <p>A partir del filtro paso banda de orden 4 mostrado ($\omega_{0p}=\sqrt{2}\text{ rad/s}$, $B_p=1\text{ rad/s}$), obtener la estructura y valores de componentes de un filtro paso banda centrado en $f_0 = 1\text{ kHz}$ con $BW = 200\text{ Hz}$.</p>
+              <div class="circuit-box">
+                <svg class="circuit-svg" viewBox="0 0 640 185" aria-label="Circuito Prototipo y Realizado Ejercicio III.2">
+                  <!-- Top rail -->
+                  <line x1="40" y1="155" x2="585" y2="155" stroke="#64748B" stroke-width="2.5" />
+                  <circle cx="40" cy="42" r="4" fill="#030712" stroke="#F8FAFC" stroke-width="2" />
+                  <circle cx="40" cy="155" r="4" fill="#030712" stroke="#F8FAFC" stroke-width="2" />
+                  <line x1="44" y1="42" x2="88" y2="42" stroke="#E2E8F0" stroke-width="2.2" />
+                  <!-- L1 serie -->
+                  <path d="M88,42 a12,12 0 0,1 24,0 a12,12 0 0,1 24,0 a12,12 0 0,1 24,0 a12,12 0 0,1 24,0" fill="none" stroke="#C084FC" stroke-width="2.6" />
+                  <text x="136" y="21" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono" font-size="11.5" font-weight="700">L₁ = 1.1254 mH (√2)</text>
+                  <line x1="184" y1="42" x2="255" y2="42" stroke="#E2E8F0" stroke-width="2.2" />
+                  <!-- C1 serie -->
+                  <line x1="255" y1="22" x2="255" y2="62" stroke="#22D3EE" stroke-width="3" />
+                  <line x1="268" y1="22" x2="268" y2="62" stroke="#22D3EE" stroke-width="3" />
+                  <text x="262" y="15" text-anchor="middle" fill="#67E8F9" font-family="JetBrains Mono" font-size="11.5" font-weight="700">C₁ = 22.51 µF (1/2√2)</text>
+                  <line x1="268" y1="42" x2="420" y2="42" stroke="#E2E8F0" stroke-width="2.2" />
+                  <!-- Shunt parallel tank C2 || L2 -->
+                  <circle cx="420" cy="42" r="4" fill="#22D3EE" />
+                  <circle cx="420" cy="155" r="4" fill="#22D3EE" />
+                  <line x1="420" y1="42" x2="420" y2="62" stroke="#E2E8F0" stroke-width="2" />
+                  <line x1="420" y1="135" x2="420" y2="155" stroke="#E2E8F0" stroke-width="2" />
+                  <line x1="365" y1="62" x2="475" y2="62" stroke="#E2E8F0" stroke-width="2" />
+                  <line x1="365" y1="135" x2="475" y2="135" stroke="#E2E8F0" stroke-width="2" />
+                  <!-- C2 left -->
+                  <line x1="365" y1="62" x2="365" y2="92" stroke="#E2E8F0" stroke-width="2" />
+                  <line x1="348" y1="92" x2="382" y2="92" stroke="#22D3EE" stroke-width="3" />
+                  <line x1="348" y1="104" x2="382" y2="104" stroke="#22D3EE" stroke-width="3" />
+                  <line x1="365" y1="104" x2="365" y2="135" stroke="#E2E8F0" stroke-width="2" />
+                  <text x="290" y="102" text-anchor="middle" fill="#67E8F9" font-family="JetBrains Mono" font-size="11.5" font-weight="700">C₂=1125.4 µF</text>
+                  <!-- L2 right -->
+                  <line x1="475" y1="62" x2="475" y2="74" stroke="#E2E8F0" stroke-width="2" />
+                  <path d="M475,74 a8,8 0 0,1 0,16 a8,8 0 0,1 0,16 a8,8 0 0,1 0,16" fill="none" stroke="#C084FC" stroke-width="2.5" />
+                  <line x1="475" y1="122" x2="475" y2="135" stroke="#E2E8F0" stroke-width="2" />
+                  <text x="546" y="102" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono" font-size="11.5" font-weight="700">L₂=22.51 µH</text>
+                  <!-- Output -->
+                  <line x1="420" y1="42" x2="585" y2="42" stroke="#E2E8F0" stroke-width="2.2" />
+                  <circle cx="585" cy="42" r="4" fill="#030712" stroke="#F8FAFC" stroke-width="2" />
+                  <circle cx="585" cy="155" r="4" fill="#030712" stroke="#F8FAFC" stroke-width="2" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="zoom-card" data-zoom-src="figuras/tabla_19_1.png" data-zoom-title="Tabla 19-1: Identificación de L_LP = C_LP = 1.4142 (n=2)">
+              <img src="figuras/tabla_19_1.png" alt="Tabla 19-1" />
+              <div class="zoom-card-caption"><span>Tabla 19-1: Fila n=2 (L_LP = C_LP = √2 = 1.4142)</span><span class="zoom-badge">Zoom</span></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Step-by-step -->
+          <div class="glass-card panel">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Resolución Paso a Paso</h3>
+              <span class="chip-green">Fórmulas clave</span>
+            </div>
+
+            <div class="step-tabs" data-group="ej2-steps">
+              <button class="step-tab-btn active" data-step="ej2-s1">1. Prototipo LP</button>
+              <button class="step-tab-btn" data-step="ej2-s2">2. Desnormalización</button>
+              <button class="step-tab-btn" data-step="ej2-s3">3. Verificación y Nota</button>
+            </div>
+
+            <div class="step-pane active" id="ej2-s1">
+              <p><strong>Paso 1: Identificación del prototipo paso bajo de Butterworth</strong></p>
+              <div class="math-box cyan-formula">
+                <span class="formula-label">Transformación de frecuencia LP $\rightarrow$ BP</span>
+                $$s_{\text{LP}} = \frac{s^2 + \omega_0^2}{B\,s} \implies Z_{\text{serie}} = \underbrace{\frac{L_{\text{LP}}}{B}}_{L_1}s + \frac{1}{\underbrace{\frac{B}{L_{\text{LP}}\omega_0^2}}_{C_1}s}, \qquad Y_{\text{par}} = \underbrace{\frac{C_{\text{LP}}}{B}}_{C_2}s + \frac{1}{\underbrace{\frac{B}{C_{\text{LP}}\omega_0^2}}_{L_2}s}$$
+              </div>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">Valores del prototipo paso bajo ($\omega_{0p}=\sqrt{2}$, $B_p=1$)</span>
+                $$L_{\text{LP}} = L_{1p}\,B_p = \sqrt{2} = 1.4142\text{ H}, \qquad C_{\text{LP}} = C_{2p}\,B_p = \sqrt{2} = 1.4142\text{ F}$$
+              </div>
+              <p class="small-note">Coinciden exactamente con la fila $n=2$ (topología inferior, $R_s=R_L=1\ \Omega$) de la <strong>Tabla 19-1</strong>.</p>
+            </div>
+
+            <div class="step-pane" id="ej2-s2">
+              <p><strong>Paso 2: Desnormalización a $f_0 = 1\text{ kHz}$ y $BW = 200\text{ Hz}$ ($R_0 = 1\ \Omega$)</strong></p>
+              <p>$\omega_0 = 2\pi(1000) = 6283.185\text{ rad/s}$, $B = 2\pi(200) = 1256.637\text{ rad/s}$.</p>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">Rama resonante serie ($L_1 - C_1$)</span>
+                $$L_1 = \frac{\sqrt{2}}{2\pi(200)} = \mathbf{1.1254\text{ mH}}, \qquad C_1 = \frac{2\pi(200)}{\sqrt{2}(2\pi\cdot 1000)^2} = \mathbf{22.51\;\mu\text{F}}$$
+              </div>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">Tanque resonante paralelo ($C_2 \parallel L_2$)</span>
+                $$C_2 = \frac{\sqrt{2}}{2\pi(200)} = \mathbf{1125.40\;\mu\text{F}}, \qquad L_2 = \frac{2\pi(200)}{\sqrt{2}(2\pi\cdot 1000)^2} = \mathbf{22.51\;\mu\text{H}}$$
+              </div>
+            </div>
+
+            <div class="step-pane" id="ej2-s3">
+              <p><strong>Paso 3: Verificación de resonancia y ancho de banda</strong></p>
+              <div class="math-box cyan-formula">
+                <span class="formula-label">Comprobación de frecuencia central y atenuación a $-3\text{ dB}$</span>
+                $$f_{0,\text{serie}} = \frac{1}{2\pi\sqrt{L_1 C_1}} = 1000.00\text{ Hz}, \qquad f_{0,\text{par}} = \frac{1}{2\pi\sqrt{L_2 C_2}} = 1000.00\text{ Hz}$$
+              </div>
+              <div class="importance-card" style="margin-top:8px;">
+                <h4>Cumplimiento exacto del ancho de banda ($BW = 200\text{ Hz}$)</h4>
+                <p>En $f_1 = 904.99\text{ Hz}$ y $f_2 = 1104.99\text{ Hz}$, la función $\alpha(f) = 10\log_{10}\!\left(1+\left(\frac{f^2-f_0^2}{f\cdot BW}\right)^4\right)$ vale exactamente $3.01\text{ dB}$, verificando $BW = f_2 - f_1 = 200.00\text{ Hz}$ y $Q = 5$.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: EJERCICIO III.2 SIMULACIÓN ==================== -->
+    <section class="slide" data-slide="4" data-topic="Ejercicio III.2 — Simulación Interactiva y Qucs">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="presenter-pill pill-sim"><span class="pill-tag">SIMULACIÓN QUCS</span><span>Ejercicio III.2 · Parámetros S (ejer_2.dat)</span></div>
+            <h2 class="slide-title">Respuesta $|S_{21}|_{\text{dB}}$ vs Atenuación Invertida ($-\text{dB}$) en Qucs</h2>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="step-tab-btn active" data-ej2-mode="gain">Ganancia $S_{21}$ [dB] ($\cap$, correcta)</button>
+            <button class="step-tab-btn" data-ej2-mode="atten">Atenuación $-S_{21}$ [dB] ($\cup$, invertida)</button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="col-stack">
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title" id="ej2-chart-title">Gráfica Interactiva: Ganancia $S_{21}$ [dB] (`ejer_2.dat`)</h3>
+                <span class="chip-info">$500\text{ Hz}$ a $1500\text{ Hz}$</span>
+              </div>
+              <div class="canvas-wrap h-220">
+                <canvas id="canvas-ej2-sim"></canvas>
+                <canvas class="canvas-hover-overlay"></canvas>
+                <div class="chart-tooltip"></div>
+                <span class="canvas-hover-hint">Pasa el cursor para comparar Ganancia (dB) vs Atenuación (-dB)</span>
+              </div>
+            </div>
+
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title">¿Por qué a veces sale invertida ($+\text{dB}$ vs $-\text{dB}$) y cuál es la correcta?</h3>
+                <span class="chip-green">Aclaración clave</span>
+              </div>
+              <ul class="clean-list">
+                <li><strong>Gráfica de Ganancia / Transmisión ($S_{21,\text{dB}} = +20\log_{10}|S_{21}|$):</strong> En todo filtro pasivo $|S_{21}| \le 1$, por lo que los valores son $\le 0\text{ dB}$ ($0\text{ dB}$ en $998\text{ Hz}$, $-3.12\text{ dB}$ en $904\text{ Hz}$ y $-2.92\text{ dB}$ en $1.1\text{ kHz}$), formando una <strong>campana hacia abajo ($\cap$)</strong>. <strong>Es la forma correcta cuando el eje representa $S_{21}$ (ganancia).</strong></li>
+                <li><strong>Gráfica Invertida ($\alpha_{\text{dB}} = -20\log_{10}|S_{21}| = -S_{21,\text{dB}}$):</strong> Si en la ecuación del simulador se toma el signo negativo (o pérdidas de inserción en dB positivos), los signos se invierten ($+3.12\text{ dB}$ y $+2.92\text{ dB}$ en los bordes, subiendo hacia $+35\text{ dB}$ fuera de banda) formando una <strong>curva en U</strong>. Físicamente es el mismo filtro, pero en ese caso el eje debe rotularse como <strong>Atenuación $\alpha\text{ [dB]}$</strong> (o $-S_{21,\text{dB}}$) y no como $S_{21,\text{dB}}$.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="glass-card panel">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Capturas de Simulación en Qucs (incluyendo curva invertida)</h3>
+              <span class="chip-amber">Clic para hacer Zoom</span>
+            </div>
+            <div class="media-grid-2">
+              <div class="zoom-card" data-zoom-src="figuras/ej2_esquematico.png" data-zoom-title="Qucs Ejercicio III.2: Esquemático Topología T principal">
+                <img src="figuras/ej2_esquematico.png" alt="Esquemático Qucs Ejercicio 2" />
+                <div class="zoom-card-caption"><span>Esquemático Topología T</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card" data-zoom-src="figuras/ej2_resultado_grafica.png" data-zoom-title="Qucs Ejercicio III.2: Curva correcta de Ganancia S21_dB (≤ 0 dB)">
+                <img src="figuras/ej2_resultado_grafica.png" alt="Gráfica S21 correcta Ejercicio 2" />
+                <div class="zoom-card-caption"><span>Correcta: $S_{21}$ ($\le 0\text{ dB}$)</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card" data-zoom-src="figuras/ej2_resultado_invertida.png" data-zoom-title="Qucs Ejercicio III.2: Curva invertida (+dB = Atenuación -S21)">
+                <img src="figuras/ej2_resultado_invertida.png" alt="Gráfica invertida Ejercicio 2" />
+                <div class="zoom-card-caption"><span>Invertida: Atenuación ($+\text{dB}$)</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card" data-zoom-src="figuras/ej2_resultado_dual_pi.png" data-zoom-title="Qucs Ejercicio III.2: Topología dual Pi equivalente">
+                <img src="figuras/ej2_resultado_dual_pi.png" alt="Topología dual Pi" />
+                <div class="zoom-card-caption"><span>Topología Dual ($\pi$)</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: EJERCICIO III.3 DISEÑO ==================== -->
+    <section class="slide" data-slide="5" data-topic="Ejercicio III.3 — Diseño Paso a Paso">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="presenter-pill"><span class="pill-tag">EJERCICIO III.3</span><span>Filtro Banda Eliminada Chebyshev ($R_g = R_L = 300\ \Omega$)</span></div>
+            <h2 class="slide-title">Resolución Paso a Paso: Prototipo Chebyshev $n=3$ y Transformación</h2>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="chip-red">Rechazo: $8.5$–$9.5\text{ kHz}$ ($\ge 45\text{ dB}$)</span>
+            <span class="chip-green">Paso: $\le 4\text{ kHz}$ ($3\text{ dB}$) y $\ge 12\text{ kHz}$ ($1\text{ dB}$)</span>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="col-stack">
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title">Circuito Banda Eliminada Final ($R_0 = 300\ \Omega$)</h3>
+                <span class="chip-info">$f_0 = 8986.10\text{ Hz}$</span>
+              </div>
+              <div class="circuit-box">
+                <svg class="circuit-svg" viewBox="0 0 680 200" aria-label="Circuito Banda Eliminada Chebyshev">
+                  <line x1="40" y1="175" x2="635" y2="175" stroke="#64748B" stroke-width="2.5" />
+                  <!-- Source + Rg -->
+                  <circle cx="40" cy="115" r="16" fill="#0B1325" stroke="#22D3EE" stroke-width="2" />
+                  <text x="40" y="120" text-anchor="middle" fill="#22D3EE" font-size="16">~</text>
+                  <line x1="40" y1="131" x2="40" y2="175" stroke="#E2E8F0" stroke-width="2" />
+                  <line x1="40" y1="99" x2="40" y2="55" stroke="#E2E8F0" stroke-width="2" />
+                  <line x1="40" y1="55" x2="72" y2="55" stroke="#E2E8F0" stroke-width="2" />
+                  <polyline points="72,55 80,55 85,45 93,65 101,45 109,65 117,45 123,55 135,55" fill="none" stroke="#F59E0B" stroke-width="2.2" />
+                  <text x="102" y="37" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono" font-size="11">300Ω</text>
+                  <!-- Tank 1 (L1 || C1) -->
+                  <circle cx="150" cy="55" r="3.5" fill="#22D3EE" />
+                  <circle cx="270" cy="55" r="3.5" fill="#22D3EE" />
+                  <line x1="135" y1="55" x2="150" y2="55" stroke="#E2E8F0" stroke-width="2" />
+                  <polyline points="150,55 150,25 178,25" fill="none" stroke="#E2E8F0" stroke-width="2" />
+                  <path d="M178,25 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0" fill="none" stroke="#C084FC" stroke-width="2.4" />
+                  <polyline points="238,25 270,25 270,55" fill="none" stroke="#E2E8F0" stroke-width="2" />
+                  <text x="210" y="13" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono" font-size="10.5" font-weight="700">L₁=6.307 mH</text>
+                  <polyline points="150,55 150,85 204,85" fill="none" stroke="#E2E8F0" stroke-width="2" />
+                  <line x1="204" y1="72" x2="204" y2="98" stroke="#22D3EE" stroke-width="2.8" />
+                  <line x1="215" y1="72" x2="215" y2="98" stroke="#22D3EE" stroke-width="2.8" />
+                  <polyline points="215,85 270,85 270,55" fill="none" stroke="#E2E8F0" stroke-width="2" />
+                  <text x="210" y="114" text-anchor="middle" fill="#67E8F9" font-family="JetBrains Mono" font-size="10.5" font-weight="700">C₁=49.737 nF</text>
+                  <!-- Center Shunt L2-C2 -->
+                  <line x1="270" y1="55" x2="340" y2="55" stroke="#E2E8F0" stroke-width="2" />
+                  <circle cx="340" cy="55" r="3.5" fill="#22D3EE" />
+                  <circle cx="340" cy="175" r="3.5" fill="#22D3EE" />
+                  <line x1="340" y1="55" x2="340" y2="75" stroke="#E2E8F0" stroke-width="2" />
+                  <path d="M340,75 a7,7 0 0,1 0,14 a7,7 0 0,1 0,14 a7,7 0 0,1 0,14" fill="none" stroke="#C084FC" stroke-width="2.4" />
+                  <line x1="340" y1="117" x2="340" y2="138" stroke="#E2E8F0" stroke-width="2" />
+                  <line x1="324" y1="138" x2="356" y2="138" stroke="#22D3EE" stroke-width="2.8" />
+                  <line x1="324" y1="149" x2="356" y2="149" stroke="#22D3EE" stroke-width="2.8" />
+                  <line x1="340" y1="149" x2="340" y2="175" stroke="#E2E8F0" stroke-width="2" />
+                  <text x="394" y="96" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono" font-size="10.5" font-weight="700">L₂=9.113 mH</text>
+                  <text x="394" y="148" text-anchor="middle" fill="#67E8F9" font-family="JetBrains Mono" font-size="10.5" font-weight="700">C₂=34.424 nF</text>
+                  <!-- Tank 3 (L3 || C3) -->
+                  <line x1="340" y1="55" x2="430" y2="55" stroke="#E2E8F0" stroke-width="2" />
+                  <circle cx="430" cy="55" r="3.5" fill="#22D3EE" />
+                  <circle cx="550" cy="55" r="3.5" fill="#22D3EE" />
+                  <polyline points="430,55 430,25 458,25" fill="none" stroke="#E2E8F0" stroke-width="2" />
+                  <path d="M458,25 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0 a10,10 0 0,1 20,0" fill="none" stroke="#C084FC" stroke-width="2.4" />
+                  <polyline points="518,25 550,25 550,55" fill="none" stroke="#E2E8F0" stroke-width="2" />
+                  <text x="490" y="13" text-anchor="middle" fill="#E9D5FF" font-family="JetBrains Mono" font-size="10.5" font-weight="700">L₃=6.307 mH</text>
+                  <polyline points="430,55 430,85 484,85" fill="none" stroke="#E2E8F0" stroke-width="2" />
+                  <line x1="484" y1="72" x2="484" y2="98" stroke="#22D3EE" stroke-width="2.8" />
+                  <line x1="495" y1="72" x2="495" y2="98" stroke="#22D3EE" stroke-width="2.8" />
+                  <polyline points="495,85 550,85 550,55" fill="none" stroke="#E2E8F0" stroke-width="2" />
+                  <text x="490" y="114" text-anchor="middle" fill="#67E8F9" font-family="JetBrains Mono" font-size="10.5" font-weight="700">C₃=49.737 nF</text>
+                  <!-- RL -->
+                  <line x1="550" y1="55" x2="605" y2="55" stroke="#E2E8F0" stroke-width="2" />
+                  <polyline points="605,55 605,80 595,86 615,96 595,106 615,116 595,126 615,136 605,142 605,175" fill="none" stroke="#10B981" stroke-width="2.2" />
+                  <text x="642" y="115" text-anchor="middle" fill="#6EE7B7" font-family="JetBrains Mono" font-size="11">300Ω</text>
+                </svg>
+              </div>
+              <div class="callout-stat">
+                <strong>Criterio de banda de paso:</strong> Como se exige $&lt; 3\text{ dB}$ hasta $4\text{ kHz}$ y $&lt; 1\text{ dB}$ desde $12\text{ kHz}$, se adopta el rizado más estricto $A_p = 1\text{ dB}$ para cumplir ambas bandas simultáneamente.
+              </div>
+            </div>
+
+            <div class="media-grid-2">
+              <div class="zoom-card" data-zoom-src="figuras/ej3_bandstop_mask.png" data-zoom-title="Plantilla de Especificaciones del Filtro Banda Eliminada">
+                <img src="figuras/ej3_bandstop_mask.png" alt="Máscara Banda Eliminada" />
+                <div class="zoom-card-caption"><span>Plantilla Banda Eliminada</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card" data-zoom-src="figuras/ej3_lowpass_mask.png" data-zoom-title="Plantilla del Prototipo Paso Bajo Normalizado Chebyshev">
+                <img src="figuras/ej3_lowpass_mask.png" alt="Máscara Prototipo Paso Bajo" />
+                <div class="zoom-card-caption"><span>Prototipo LP Normalizado</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Step-by-step -->
+          <div class="glass-card panel">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Resolución Paso a Paso</h3>
+              <span class="chip-amber">Chebyshev $n=3$</span>
+            </div>
+
+            <div class="step-tabs" data-group="ej3-steps">
+              <button class="step-tab-btn active" data-step="ej3-a">a) Transformación</button>
+              <button class="step-tab-btn" data-step="ej3-b">b) Orden $n$</button>
+              <button class="step-tab-btn" data-step="ej3-c">c) Prototipo LP</button>
+              <button class="step-tab-btn" data-step="ej3-d">d) Componentes Reales</button>
+            </div>
+
+            <div class="step-pane active" id="ej3-a">
+              <p><strong>Apartado a) Frecuencia central y transformación a paso bajo:</strong></p>
+              <div class="math-box cyan-formula">
+                <span class="formula-label">Frecuencia central geométrica y ancho de banda de rechazo</span>
+                $$f_0 = \sqrt{8500 \cdot 9500} = \mathbf{8986.10\text{ Hz}}, \qquad B = 9500 - 8500 = \mathbf{1000\text{ Hz}}$$
+              </div>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">Frecuencias transformadas $\Omega_{\text{LP}} = |B f / (f_0^2 - f^2)|$</span>
+                $$\Omega_{p1}(4\text{ kHz}) = 0.061776, \quad \Omega_{p2}(12\text{ kHz}) = 0.189723 \implies \Omega_p = 0.189723, \quad \Omega_s = \frac{1}{\Omega_p} = \mathbf{5.270833}$$
+              </div>
+            </div>
+
+            <div class="step-pane" id="ej3-b">
+              <p><strong>Apartado b) Orden de la aproximación de Chebyshev ($A_p=1\text{ dB}$, $A_s=45\text{ dB}$):</strong></p>
+              <div class="math-box">
+                <span class="formula-label">Factor de rizado $\varepsilon$</span>
+                $$\varepsilon = \sqrt{10^{A_p/10}-1} = \sqrt{10^{0.1}-1} = \mathbf{0.508847}$$
+              </div>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">Orden mínimo de Chebyshev</span>
+                $$n \ge \frac{\cosh^{-1}\!\left(\sqrt{\frac{10^{4.5}-1}{10^{0.1}-1}}\right)}{\cosh^{-1}(5.270833)} = 2.79154 \implies \boxed{n = 3}$$
+              </div>
+            </div>
+
+            <div class="step-pane" id="ej3-c">
+              <p><strong>Apartado c) Coeficientes normalizados del prototipo LP ($n=3$, $1\text{ dB}$):</strong></p>
+              <div class="math-box cyan-formula">
+                <span class="formula-label">Parámetro $\gamma$ y coeficientes $g_k$ ($g_0 = g_4 = 1$)</span>
+                $$\gamma = \sinh\!\left[\frac{1}{3}\sinh^{-1}\!\left(\frac{1}{\varepsilon}\right)\right] = 0.494171 \implies \boxed{g_1 = g_3 = 2.02359,\quad g_2 = 0.99410}$$
+              </div>
+              <p class="small-note">Verificación con la nota del PDF: $d(s) = s^3 + 0.98834 s^2 + 1.23841 s + 0.49131 \implies g_1 = 2/0.98834 = 2.02359$.</p>
+            </div>
+
+            <div class="step-pane" id="ej3-d">
+              <p><strong>Apartado d) Transformación a banda eliminada ($R_0 = 300\ \Omega$):</strong></p>
+              <p>$\omega_0 = 56461.33\text{ rad/s}$, $B_{\text{eff}} = \frac{2\pi(1000)}{0.189723} = 33117.62\text{ rad/s}$.</p>
+              <div class="math-box highlight-formula">
+                <span class="formula-label">Tanques paralelo en serie ($g_1, g_3$) y rama serie en derivación ($g_2$)</span>
+                $$L_1 = L_3 = \frac{R_0 g_1 B_{\text{eff}}}{\omega_0^2} = \mathbf{6.307\text{ mH}}, \qquad C_1 = C_3 = \frac{1}{R_0 g_1 B_{\text{eff}}} = \mathbf{49.737\text{ nF}}$$
+                $$L_2 = \frac{R_0}{g_2 B_{\text{eff}}} = \mathbf{9.113\text{ mH}}, \qquad C_2 = \frac{g_2 B_{\text{eff}}}{R_0 \omega_0^2} = \mathbf{34.424\text{ nF}}$$
+              </div>
+              <div class="callout-stat">
+                <strong>Nota sobre topología dual ($C\text{--}L\text{--}C$):</strong> Su dual produce $4.47\text{ mH} / 70.0\text{ nF}$ en derivación y $3.10\text{ mH} / 101.25\text{ nF}$ en serie (rotulado como <em>III.2</em> en la hoja final del PDF), con idéntica respuesta.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: EJERCICIO III.3 SIMULACIÓN ==================== -->
+    <section class="slide" data-slide="6" data-topic="Ejercicio III.3 — Simulación Interactiva y Qucs">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="presenter-pill pill-sim"><span class="pill-tag">SIMULACIÓN QUCS</span><span>Ejercicio III.3 · TEST1.dat y Capturas Recién Agregadas</span></div>
+            <h2 class="slide-title">Respuesta Banda Eliminada en Qucs (Ganancia dB y Voltaje $V_{\text{out}}$)</h2>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="step-tab-btn active" data-ej3-mode="db">Ganancia $y$ [dB] (Log)</button>
+            <button class="step-tab-btn" data-ej3-mode="vout">$|V_{\text{out}}|$ [V] (Lineal)</button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="col-stack">
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title">Gráfica Interactiva desde Qucs (`TEST1.dat`)</h3>
+                <span class="chip-info">1 kHz – 30 kHz (1000 pts)</span>
+              </div>
+              <div class="canvas-wrap h-260">
+                <canvas id="canvas-ej3-sim"></canvas>
+                <canvas class="canvas-hover-overlay"></canvas>
+                <div class="chart-tooltip"></div>
+                <span class="canvas-hover-hint">Pasa el cursor para inspeccionar muesca en 8.99 kHz</span>
+              </div>
+            </div>
+
+            <div class="glass-card panel">
+              <h3 class="panel-title">Verificación Cuantitativa (`TEST1.dat`)</h3>
+              <div class="table-wrap">
+                <table class="rf-table">
+                  <thead><tr><th>Frecuencia</th><th>Ganancia $y$ (dB)</th><th>$|V_{\text{out}}|$ (V)</th><th>Requisito</th></tr></thead>
+                  <tbody>
+                    <tr><td>$3.998\text{ kHz}$</td><td>$-3.018\text{ dB}$</td><td>$0.353\text{ V}$</td><td><span class="chip-green">$\ge -3\text{ dB}$ OK</span></td></tr>
+                    <tr><td>$8.512\text{ kHz}$</td><td>$-55.93\text{ dB}$</td><td>$0.0008\text{ V}$</td><td><span class="chip-green">$\le -45\text{ dB}$ OK</span></td></tr>
+                    <tr><td>$8.989\text{ kHz}$ ($f_0$)</td><td>$-191.41\text{ dB}$</td><td>$\approx 0\text{ V}$</td><td><span class="chip-info">Muesca central</span></td></tr>
+                    <tr><td>$9.492\text{ kHz}$</td><td>$-55.63\text{ dB}$</td><td>$0.0008\text{ V}$</td><td><span class="chip-green">$\le -45\text{ dB}$ OK</span></td></tr>
+                    <tr><td>$12.005\text{ kHz}$</td><td>$-0.0434\text{ dB}$</td><td>$0.483\text{ V}$</td><td><span class="chip-green">$\ge -1\text{ dB}$ OK</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card panel">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Capturas Qucs del Ejercicio III.3</h3>
+              <span class="chip-amber">Clic para hacer Zoom</span>
+            </div>
+            <div class="col-stack">
+              <div class="zoom-card tall-img" data-zoom-src="figuras/ej3_esquematico.png" data-zoom-title="Qucs Ejercicio III.3: Esquemático Banda Eliminada Chebyshev">
+                <img src="figuras/ej3_esquematico.png" alt="Esquemático Qucs Ejercicio 3" />
+                <div class="zoom-card-caption"><span>Esquemático Qucs (TEST1.sch)</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+              <div class="zoom-card tall-img" data-zoom-src="figuras/ej3_respuesta_frecuencia.png" data-zoom-title="Qucs Ejercicio III.3: Respuesta Vout vs acfrequency">
+                <img src="figuras/ej3_respuesta_frecuencia.png" alt="Respuesta en frecuencia Qucs Ejercicio 3" />
+                <div class="zoom-card-caption"><span>Gráfica Vout.v en Qucs (TEST1.dpl)</span><span class="zoom-badge">Zoom</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: PRÁCTICA 2 MATLAB (SISTEMAS Y FILTROS) ==================== -->
+    <section class="slide" data-slide="7" data-topic="Práctica 2 MATLAB — Sistemas LTI y Filtros">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="presenter-pill"><span class="pill-tag">PRÁCTICA 2 · PARTE A</span><span>MATLAB: Sistemas LTI, Filtros Ideales y Filtros Reales</span></div>
+            <h2 class="slide-title">Ejemplos 1–5 y Modelos RLC de Segundo Orden</h2>
+          </div>
+          <div class="step-tabs" data-group="p2-filtros" style="margin-bottom:0;">
+            <button class="step-tab-btn active" data-p2-ex="ex1">Ej. 1 (Ganancia 1/3)</button>
+            <button class="step-tab-btn" data-p2-ex="ex2">Ej. 2 (Ideal Simbólico)</button>
+            <button class="step-tab-btn" data-p2-ex="ex3">Ej. 3 (RC 1er Orden)</button>
+            <button class="step-tab-btn" data-p2-ex="rlc">Modelos RLC</button>
+            <button class="step-tab-btn" data-p2-ex="ex4">Ej. 4 (Butterworth 3)</button>
+            <button class="step-tab-btn" data-p2-ex="ex5">Ej. 5 (buttord)</button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="col-stack">
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title" id="p2a-title">Ejemplo 1: Sistema LTI Ideal de Ganancia $1/3$</h3>
+                <button class="btn-copy-code" id="btn-copy-p2a">Copiar .m</button>
+              </div>
+              <div class="math-box highlight-formula" id="p2a-formula"></div>
+              <p id="p2a-desc"></p>
+              <div class="code-box"><pre><code class="language-matlab" id="p2a-code"></code></pre></div>
+              <div class="terminal-box" id="p2a-terminal"></div>
+            </div>
+
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title">Explorador Bode Interactivo (Sistemas LTI en MATLAB)</h3>
+                <span class="chip-info" id="p2a-bode-chip">Ejemplo seleccionado</span>
+              </div>
+              <div class="canvas-wrap h-220">
+                <canvas id="canvas-p2-bode"></canvas>
+                <canvas class="canvas-hover-overlay"></canvas>
+                <div class="chart-tooltip"></div>
+                <span class="canvas-hover-hint">Pasa el cursor para leer magnitud (dB) y fase (°)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card panel">
+            <div class="panel-header-inline">
+              <h3 class="panel-title">Resultados Gráficos Obtenidos en MATLAB</h3>
+              <span class="chip-amber">Clic para hacer Zoom</span>
+            </div>
+            <div class="media-grid" id="p2a-gallery"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: PRÁCTICA 2 MATLAB (RUIDO Y PSD) ==================== -->
+    <section class="slide" data-slide="8" data-topic="Práctica 2 MATLAB — Ruido y Análisis Espectral">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="presenter-pill pill-sim"><span class="pill-tag">PRÁCTICA 2 · PARTE B</span><span>MATLAB: Generación de Ruido (`randn`, `wgn`, `awgn`) y PSD</span></div>
+            <h2 class="slide-title">Ejemplos 6–10 y Laboratorio Interactivo de Ruido AWGN</h2>
+          </div>
+          <div class="step-tabs" data-group="p2-ruido" style="margin-bottom:0;">
+            <button class="step-tab-btn active" data-p2n-ex="ex6">Ej. 6 (randn)</button>
+            <button class="step-tab-btn" data-p2n-ex="ex7">Ej. 7 (wgn dBm)</button>
+            <button class="step-tab-btn" data-p2n-ex="ex8">Ej. 8 (wgn 100 Ω)</button>
+            <button class="step-tab-btn" data-p2n-ex="ex9">Ej. 9 (awgn Cuadrada)</button>
+            <button class="step-tab-btn" data-p2n-ex="ex10">Ej. 10 (awgn 2 Hz)</button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="col-stack">
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title" id="p2b-title">Ejemplo 6: Añadir ruido a una sinusoide mediante randn</h3>
+                <button class="btn-copy-code" id="btn-copy-p2b">Copiar .m</button>
+              </div>
+              <div class="math-box cyan-formula" id="p2b-formula"></div>
+              <p id="p2b-desc"></p>
+              <div class="code-box"><pre><code class="language-matlab" id="p2b-code"></code></pre></div>
+              <div id="p2b-terminal-area"></div>
+            </div>
+
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title">Simulador en Vivo: Señal + Ruido AWGN</h3>
+                <div class="control-row" style="padding:3px 10px;">
+                  <span>SNR: <strong class="cyan mono" id="lbl-live-snr">15 dB</strong></span>
+                  <input type="range" id="slider-live-snr" min="0" max="35" step="1" value="15" />
+                  <select id="sel-live-wave" style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;padding:2px 6px;font-size:11.5px;">
+                    <option value="sine">Sinusoide 2 Hz</option>
+                    <option value="square">Cuadrada</option>
+                  </select>
+                </div>
+              </div>
+              <div class="canvas-wrap h-220">
+                <canvas id="canvas-p2-noise"></canvas>
+                <canvas class="canvas-hover-overlay"></canvas>
+                <div class="chart-tooltip"></div>
+                <span class="canvas-hover-hint">Pasa el cursor para medir señal limpia vs ruidosa</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-stack">
+            <div class="glass-card panel">
+              <div class="panel-header-inline">
+                <h3 class="panel-title">Capturas de Resultados en MATLAB</h3>
+                <span class="chip-amber">Clic para hacer Zoom</span>
+              </div>
+              <div class="media-grid" id="p2b-gallery"></div>
+            </div>
+
+            <div class="importance-card">
+              <h4>Tipos de Ruido en MATLAB (Blanco, Rosa y Azul)</h4>
+              <p>El <strong>ruido blanco</strong> tiene densidad espectral plana y se genera directamente con <code>randn</code>, <code>wgn</code> o <code>awgn</code>. Los ruidos <strong>rosa</strong> ($1/f$) y <strong>azul</strong> ($f$) requieren conformación espectral mediante filtrado posterior.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: SÍNTESIS Y CONCLUSIONES ==================== -->
+    <section class="slide" data-slide="9" data-topic="Síntesis Comparativa y Conclusiones">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="presenter-pill pill-sim"><span class="pill-tag">CIERRE ACADÉMICO</span><span>Resumen Técnico Integral</span></div>
+            <h2 class="slide-title">Comparativa de Filtros Pasivos LC y Resultados en MATLAB</h2>
+          </div>
+        </div>
+
+        <div class="glass-card panel">
+          <h3 class="panel-title">Tabla Maestra de los 3 Filtros Pasivos LC Diseñados y Simulados</h3>
+          <div class="table-wrap">
+            <table class="rf-table">
+              <thead>
+                <tr><th>Ejercicio</th><th>Tipo y Aproximación</th><th>Orden</th><th>Terminaciones</th><th>Componentes Finales</th><th>Validación Qucs</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>III.1</strong></td><td>Paso Bajo Butterworth</td><td>$n=2$</td><td>$1\text{ k}\Omega \rightarrow 4\text{ k}\Omega$</td>
+                  <td>$L_1=873.26\text{ mH}$, $C_2=27.73\text{ nF}$</td>
+                  <td><span class="chip-green">$2.00\text{ dB}$ @ $1\text{ kHz}$; $16.76\text{ dB}$ @ $3\text{ kHz}$</span></td>
+                </tr>
+                <tr>
+                  <td><strong>III.2</strong></td><td>Paso Banda Butterworth</td><td>$n=4$</td><td>$1\ \Omega \rightarrow 1\ \Omega$</td>
+                  <td>$L_1=1.125\text{ mH}, C_1=22.51\ \mu\text{F}, C_2=1.125\text{ mF}, L_2=22.51\ \mu\text{H}$</td>
+                  <td><span class="chip-green">$-3.12\text{ dB}$ @ $904\text{ Hz}$; $0\text{ dB}$ @ $998\text{ Hz}$; $-2.92\text{ dB}$ @ $1.1\text{ kHz}$</span></td>
+                </tr>
+                <tr>
+                  <td><strong>III.3</strong></td><td>Banda Eliminada Chebyshev</td><td>$n=3$</td><td>$300\ \Omega \rightarrow 300\ \Omega$</td>
+                  <td>$L_1=L_3=6.307\text{ mH}, C_1=C_3=49.737\text{ nF}, L_2=9.113\text{ mH}, C_2=34.424\text{ nF}$</td>
+                  <td><span class="chip-green">$-55.9\text{ dB}$ @ $8.51\text{ kHz}$; $-0.04\text{ dB}$ @ $12\text{ kHz}$</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="conclusions-grid">
+          <div class="glass-card conclusion-card accent-purple-left">
+            <h3 class="panel-title">1. Síntesis de Darlington ($R_g \neq R_L$)</h3>
+            <p>Cuando las impedancias terminales son distintas, las tablas normalizadas estándar (como Tabla 19-1 para $1\ \Omega$) no bastan: la factorización de $|\rho(\omega)|^2$ y extracción continua de $F(s)$ permite absorber la desadaptación sin transformadores.</p>
+          </div>
+          <div class="glass-card conclusion-card accent-cyan-left">
+            <h3 class="panel-title">2. Transformaciones de Frecuencia</h3>
+            <p>A partir de prototipos paso bajo normalizados (Butterworth o Chebyshev), las sustituciones $s_{\text{LP}} = (s^2+\omega_0^2)/(Bs)$ y $s_{\text{LP}} = Bs/(s^2+\omega_0^2)$ preservan la selectividad y permiten diseñar filtros paso banda y banda eliminada exactos.</p>
+          </div>
+          <div class="glass-card conclusion-card accent-emerald-left">
+            <h3 class="panel-title">3. Validación Cruzada Analítica–Qucs</h3>
+            <p>Los archivos `.dat` y capturas de Qucs confirman con precisión milimétrica las frecuencias de corte ($-3\text{ dB}$), muescas de rechazo ($-191.4\text{ dB}$ en $8.989\text{ kHz}$) y respuestas transitorias en los tres circuitos LC diseñados.</p>
+          </div>
+          <div class="glass-card conclusion-card accent-amber-left">
+            <h3 class="panel-title">4. Modelado LTI y Ruido en MATLAB</h3>
+            <p>MATLAB unifica el análisis simbólico (`fourier`/`ifourier`), el diseño IIR Butterworth (`buttord`/`butter`) y la caracterización estadística y espectral del ruido blanco gaussiano (`randn`, `wgn`, `awgn` y `periodogram`).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Floating Prev / Next -->
+  <div class="floating-nav">
+    <button id="btn-prev" class="float-nav-btn" title="Anterior (←)" aria-label="Diapositiva anterior">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6" /></svg>
+    </button>
+    <button id="btn-next" class="float-nav-btn" title="Siguiente (→)" aria-label="Siguiente diapositiva">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6" /></svg>
+    </button>
+  </div>
+
+  <!-- Lightbox Modal for Zooming Tables, Schematics & Captures -->
+  <div id="lightbox-modal" class="lightbox-overlay" aria-hidden="true">
+    <div class="lightbox-toolbar">
+      <span class="lightbox-title" id="lightbox-title">Vista ampliada</span>
+      <div class="lightbox-controls">
+        <button class="hud-btn" id="zoom-out">− Alejar</button>
+        <span class="slide-counter" id="zoom-level">100%</span>
+        <button class="hud-btn" id="zoom-in">+ Acercar</button>
+        <button class="hud-btn" id="zoom-reset">Restablecer</button>
+        <button class="hud-btn icon-only" id="lightbox-close" aria-label="Cerrar">&times;</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="Imagen ampliada" />
+    </div>
+    <div class="lightbox-hint">Rueda del ratón para hacer Zoom · Arrastra para desplazarte · <kbd>Esc</kbd> para cerrar</div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

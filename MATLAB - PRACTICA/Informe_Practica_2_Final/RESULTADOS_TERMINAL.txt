@@ -1,0 +1,83 @@
+SALIDA DE MATLAB PROPORCIONADA PARA LA VERSION FINAL
+
+>> clear
+>> ficom_pr2_0001_filtro_ganancia
+
+H1 =
+
+    0.3333
+
+>> ficom_pr2_0001_filtro_ganancia
+
+H1 =
+
+    0.3333
+
+>> ficom_pr2_0001_filtro_ganancia
+
+H1 =
+
+    0.3333
+
+>> ficom_pr2_0002_filtro_ideal_simbolico
+>> ficom_pr2_0003_filtro_rc_1er_orden
+>> ficom_pr2_0004_filtro_butterworth1
+>> ficom_pr2_0005_filtro_butterworth2
+
+n =
+
+     3
+
+
+w_corte =
+
+   2.4841e+04
+
+>> ficom_pr2_0006_ruido_randn
+>> ficom_pr2_0007_ruido_wgn
+
+media =
+
+  -8.8333e-04
+
+
+potencia_media =
+
+    0.0015
+
+>> ficom_pr2_0007_ruido_wgn
+
+media =
+
+  -8.4809e-04
+
+
+potencia_media =
+
+    0.0016
+
+>> ficom_pr2_0008_ruido_wgn_impedancia_carga
+ficom_pr2_0008_ruido_wgn_impedancia_carga
+
+media =
+
+   -0.0741
+
+
+potencia_media =
+
+    0.4701
+
+
+media =
+
+    0.0136
+
+
+potencia_media =
+
+    0.4773
+
+>> ficom_pr2_0009_ruido_awgn
+>> ficom_pr2_0010_ruido_awgn_sinusoide
+>>

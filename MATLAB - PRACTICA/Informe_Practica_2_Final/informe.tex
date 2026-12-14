@@ -1,0 +1,345 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{left=2.35cm,right=2.35cm,top=2.25cm,bottom=2.25cm}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{upquote}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{needspace}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black,pdftitle={Práctica 2: Sistemas, filtros, ruido y canales de comunicaciones},pdfauthor={}}
+\setlength{\parindent}{1.1cm}
+\setlength{\parskip}{4pt}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Práctica 2 - MATLAB}
+\fancyhead[R]{Sistemas, filtros y ruido}
+\fancyfoot[C]{\thepage}
+\captionsetup{font=small,labelfont=bf}
+
+% Titulos de los puntos originales con mayor jerarquia visual.
+\titleformat{\section}{\normalfont\LARGE\bfseries}{\thesection.}{0.55em}{}
+\titlespacing*{\section}{0pt}{2.1ex plus .8ex minus .2ex}{1.2ex}
+\titleformat{\subsection}{\normalfont\Large\bfseries}{\thesubsection}{0.55em}{}
+\titlespacing*{\subsection}{0pt}{1.8ex plus .6ex minus .2ex}{0.9ex}
+\titleformat{\subsubsection}{\normalfont\large\bfseries}{\thesubsubsection}{0.55em}{}
+\titlespacing*{\subsubsection}{0pt}{1.4ex plus .4ex minus .2ex}{0.6ex}
+
+\definecolor{coverblue}{RGB}{23,58,105}
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{185,185,185}
+\definecolor{codecomment}{RGB}{65,115,75}
+\definecolor{codekeyword}{RGB}{35,75,150}
+\lstdefinestyle{matlab}{
+  language=Matlab,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{purple},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  numbers=none,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=4,
+  captionpos=b,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=5pt,
+  belowskip=5pt
+}
+\renewcommand{\lstlistingname}{Código}
+\newcommand{\codigo}[2]{\Needspace{20\baselineskip}\lstinputlisting[style=matlab,caption={#2}]{codigos/#1}}
+\newcommand{\figura}[3][0.88\linewidth]{%
+\begin{figure}[H]\centering\includegraphics[width=#1]{figuras/#2}\caption{#3}\end{figure}}
+\newcommand{\resultado}[1]{\par\noindent\textbf{Resultado.} #1\par}
+
+\begin{document}
+\begin{titlepage}
+\newgeometry{left=2.35cm,right=2.35cm,top=1cm,bottom=1.1cm}
+\thispagestyle{empty}
+\centering
+\vspace*{0.15cm}
+{\bfseries\fontsize{12}{15}\selectfont UNIVERSIDAD NACIONAL DE SAN AGUSTÍN DE AREQUIPA\par}
+\vspace{0.18cm}
+{\bfseries\fontsize{11}{14}\selectfont ESCUELA PROFESIONAL DE INGENIERÍA DE TELECOMUNICACIONES\par}
+\vspace{1.25cm}
+\includegraphics[width=4.75cm]{logo_unsa.png}\par
+\vspace{1.05cm}
+{\bfseries\fontsize{12}{15}\selectfont TRABAJO FINAL DEL CURSO\par}
+\vspace{0.32cm}
+{\fontsize{11}{14}\selectfont \textbf{CURSO:} SEÑALES Y SISTEMAS\par}
+\vspace{0.48cm}
+{\color{coverblue}\bfseries\fontsize{15}{17}\selectfont
+PRÁCTICA 2: SISTEMAS, FILTROS, RUIDO Y\\
+CANALES DE COMUNICACIONES\par}
+\vspace{0.45cm}
+{\color{coverblue}\itshape\fontsize{10}{12}\selectfont Desarrollo en MATLAB\par}
+\vspace{3.85cm}
+\begin{minipage}{\textwidth}
+\raggedright
+{\bfseries\fontsize{10.5}{13}\selectfont EQUIPO DE TRABAJO:\par}
+\vspace{0.12cm}
+{\fontsize{10.5}{13}\selectfont
+Gutierrez Barrionuevo, Henry Andre\\
+Gutierrez Ccolque, Franco Arturo\\
+Quispe Flores, Benjamín Eduardo\\
+Quispe Yncarroque, Alex Cesar\\
+Uturunco Cuela, Zaul Francisco\\
+Villalta Checalla, Gianluigi Jeremy\par}
+\vspace{0.48cm}
+{\bfseries\fontsize{10.5}{13}\selectfont DOCENTE:\par}
+\vspace{0.12cm}
+{\fontsize{10.5}{13}\selectfont Huatta Bedregal, Asencio Alejandro\par}
+\end{minipage}
+\vfill
+{\fontsize{10.5}{13}\selectfont Arequipa, Perú\par}
+\vspace{0.12cm}
+{\fontsize{10.5}{13}\selectfont 2026\par}
+\restoregeometry
+\end{titlepage}
+
+\section{Objetivo y contenido}
+El objetivo de esta práctica es doble: por una parte, repasar y consolidar las nociones de MATLAB dadas en la práctica anterior; por otra parte, utilizar algunas de las funciones que MATLAB ofrece para modelar sistemas, filtros y canales de comunicaciones.
+
+En primer lugar, se utilizará MATLAB para analizar sistemas lineales invariantes en el tiempo (LTI) y filtros en particular. Después, se definirán modelos de ruido y desvanecimiento para el modelado de canales de comunicaciones. Para ello, se utilizarán funciones incluidas en los \emph{Toolboxes} de procesamiento de señales, comunicaciones y diseño de filtros.
+
+Finalmente, la guía plantea el uso de Simulink, una interfaz gráfica complementaria a MATLAB, para simular el comportamiento de un canal de comunicaciones con diferentes modelos de filtrado, retardo, ruido y desvanecimiento.
+
+\noindent\textbf{Alcance de este informe.} Se desarrollan los puntos 1, 2 (subapartados 2.1 y 2.2) y 3 de la guía. El desarrollo concluye al finalizar \textbf{3. Ruido}; no se desarrollan \textbf{4. Canales de comunicación} ni \textbf{5. Modelado de un canal mediante Simulink}.
+
+\section{Sistemas lineales invariantes con el tiempo y filtros}
+Un sistema LTI viene definido por su respuesta impulsiva, $h(t)$, siendo la salida $y(t)=h(t)*x(t)$, y por su función de transferencia correspondiente:
+\begin{equation}
+H(s)=\frac{Y(s)}{X(s)}.
+\end{equation}
+En MATLAB, la función \texttt{tf} define la función de transferencia de un sistema LTI a partir de dos vectores. El primero especifica el numerador de la función de transferencia y el segundo especifica el denominador. El orden de los coeficientes polinomiales y otros parámetros se puede consultar mediante \texttt{help tf} o \texttt{doc tf}.
+
+\subsection{Filtros ideales}
+En el ejemplo 1 se define un LTI ideal de ganancia $1/3$ que no altera la fase, y se estudia su respuesta a un escalón, su respuesta impulsiva y su respuesta en frecuencia. El ejemplo 2 compara, mediante cálculo simbólico, el resultado de aplicar a dos sinusoides un filtro paso de baja ideal de ganancia 1 y frecuencia de corte de $1001\ \mathrm{Hz}$.
+
+\subsubsection*{Ejemplo 1. LTI ideal de ganancia $1/3$}
+Se definen los coeficientes $X=3$ y $Y=1$. Por tanto, la función de transferencia es:
+\begin{equation}
+H(s)=\frac{Y}{X}=\frac{1}{3},\qquad H(j\omega)=\frac{1}{3}.
+\end{equation}
+La magnitud es constante e igual a $20\log_{10}(1/3)=-9.5424\ \mathrm{dB}$ y la fase es $0^\circ$. Para una entrada escalón unitario, la salida es constante e igual a $1/3$. La respuesta impulsiva ideal es $(1/3)\delta(t)$.
+
+\codigo{ficom_pr2_0001_filtro_ganancia.m}{Código MATLAB del ejemplo 1: sistema LTI ideal de ganancia $1/3$.}
+\figura{ejemplo_01_escalon.png}{Respuesta al escalón del LTI ideal de ganancia $1/3$.}
+\figura{ejemplo_01_impulso.png}{Respuesta impulsiva del LTI ideal de ganancia $1/3$.}
+\figura{ejemplo_01_bode.png}{Diagrama de Bode del LTI ideal de ganancia $1/3$.}
+\resultado{La respuesta al escalón confirma la ganancia constante $1/3$. La magnitud del diagrama de Bode se mantiene en aproximadamente $-9.54$ dB y no presenta desfase. La respuesta impulsiva se representa como un impulso ideal ponderado por $1/3$.}
+
+\subsubsection*{Ejemplo 2. Filtro paso de baja ideal mediante cálculo simbólico}
+Se consideran dos señales sinusoidales de entrada de frecuencias $f_1=1000\ \mathrm{Hz}$ y $f_2=1100\ \mathrm{Hz}$. El filtro ideal tiene frecuencia de corte $f_c=1001\ \mathrm{Hz}$, por lo que la primera señal se encuentra dentro de la banda de paso y la segunda fuera de ella:
+\begin{equation}
+H_{pb}(j\omega)=\begin{cases}1,& |\omega|\leq 2\pi(1001),\\0,& |\omega|>2\pi(1001).\end{cases}
+\end{equation}
+
+\codigo{ficom_pr2_0002_filtro_ideal_simbolico.m}{Código MATLAB del ejemplo 2: filtro paso bajo ideal mediante transformada de Fourier.}
+\figura[0.96\linewidth]{ejemplo_02_salidas_filtro_ideal.png}{Salidas del filtro ideal para las señales de 1000 Hz y 1100 Hz.}
+\resultado{La componente de 1000 Hz se conserva a la salida, mientras que la componente de 1100 Hz es rechazada. El resultado corresponde al comportamiento de un filtro paso bajo ideal con frecuencia de corte de 1001 Hz.}
+
+Cualquier otra configuración de filtros paso de baja, paso de alta o paso de banda se puede obtener mediante cálculo simbólico, modificando la frecuencia de corte y restando escalones en frecuencia, tal como indica la guía.
+
+\subsection{Filtros reales}
+El ejemplo 3 define un filtro paso bajo realizable de primer orden (filtro RC), cuya función de transferencia es:
+\begin{equation}
+H(s)=\frac{1}{1+sRC}.
+\end{equation}
+
+\subsubsection*{Ejemplo 3. Filtro RC de primer orden}
+Para el ejemplo se utilizan $R=10\ \mathrm{k}\Omega$ y $C=10\ \mathrm{pF}$. Así, $RC=10^{-7}\ \mathrm{s}$ y la frecuencia angular de corte es:
+\begin{equation}
+\omega_c=\frac{1}{RC}=10^7\ \mathrm{rad/s}.
+\end{equation}
+
+\codigo{ficom_pr2_0003_filtro_rc_1er_orden.m}{Código MATLAB del ejemplo 3: filtro RC de primer orden.}
+\figura{ejemplo_03_escalon.png}{Respuesta al escalón del filtro RC de primer orden.}
+\figura{ejemplo_03_impulso.png}{Respuesta impulsiva del filtro RC de primer orden.}
+\figura{ejemplo_03_bode.png}{Diagrama de Bode del filtro RC de primer orden.}
+\resultado{La respuesta al escalón crece exponencialmente hasta el valor final unitario. La respuesta impulsiva decrece exponencialmente. El diagrama de Bode presenta el comportamiento de un filtro paso bajo de primer orden, con una pendiente aproximada de $-20$ dB por década en la región de alta frecuencia.}
+
+La función \texttt{ltiview} de la guía abre una ventana con una interfaz diseñada para representar gráficamente sistemas LTI y visualizar sus respuestas. En los códigos actualizados se utilizan las funciones \texttt{step}, \texttt{impulse} y \texttt{bode} en ventanas separadas para obtener figuras que puedan guardarse e incorporarse al informe.
+
+\subsubsection*{Definición de filtros RLC de segundo orden indicada en la guía}
+La guía solicita definir un ejemplo de filtro RLC de paso de banda de segundo orden y otro de paso de baja de segundo orden. Sus funciones de transferencia se conservan en la forma indicada:
+\begin{equation}
+H_{PB}(s)=\frac{ks}{s^2+s\dfrac{\omega_0}{Q}+\omega_0^2},
+\end{equation}
+\begin{equation}
+H_{PL}(s)=\frac{\dfrac{1}{LC}}{s^2+s\dfrac{R}{L}+\dfrac{1}{LC}}.
+\end{equation}
+Para materializar los dos modelos en MATLAB, como la guía no fija valores de $R$, $L$ y $C$, se adopta el siguiente conjunto de parámetros ilustrativos:
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Parámetro & Valor adoptado\\
+\midrule
+Resistencia $R$ & $100\ \Omega$\\
+Inductancia $L$ & $10\ \mathrm{mH}$\\
+Capacitancia $C$ & $1\ \mu\mathrm{F}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Para un RLC serie con salida en la resistencia, $\omega_0=1/\sqrt{LC}$, $Q=\omega_0L/R$ y $k=R/L$. Con los valores adoptados se obtiene $\omega_0=10^4\ \mathrm{rad/s}$, $Q=1$ y $k=10^4$. Las funciones quedan:
+\begin{equation}
+H_{PB}(s)=\frac{10^4s}{s^2+10^4s+10^8},\qquad
+H_{PL}(s)=\frac{10^8}{s^2+10^4s+10^8}.
+\end{equation}
+
+\noindent Los modelos RLC se presentan mediante sus funciones de transferencia y parámetros adoptados. No se incorpora un programa adicional para este apartado, ya que la ejecución y los resultados finales documentados corresponden a los diez ejemplos numerados.
+
+Para definir un filtro Butterworth, la guía indica que se dispone de las funciones predefinidas \texttt{butter} y \texttt{buttord}. En el ejemplo 4 se define un filtro paso bajo Butterworth de orden 3; en el ejemplo 5 se diseña otro filtro paso bajo a partir de las especificaciones de las bandas de paso y rechazo. La frecuencia de corte se define como aquella para la cual la magnitud de la respuesta es $\sqrt{1/2}$ de la magnitud en la banda de paso.
+
+\subsubsection*{Ejemplo 4. Filtro Butterworth de orden 3}
+Se define un filtro Butterworth analógico paso bajo de orden $n=3$ y se conserva el valor de corte $w_{\text{corte}}=1000$ usado en el código original. Al utilizar la opción \texttt{'s'}, el diseño corresponde a un filtro analógico.
+
+\codigo{ficom_pr2_0004_filtro_butterworth1.m}{Código MATLAB del ejemplo 4: filtro Butterworth de orden 3.}
+\figura{ejemplo_04_escalon.png}{Respuesta al escalón del filtro Butterworth de orden 3.}
+\figura{ejemplo_04_impulso.png}{Respuesta impulsiva del filtro Butterworth de orden 3.}
+\figura{ejemplo_04_bode.png}{Diagrama de Bode del filtro Butterworth de orden 3.}
+\resultado{La magnitud se mantiene aproximadamente constante en la banda de paso y decrece después de la frecuencia de corte. Para un filtro Butterworth de tercer orden, la atenuación asintótica en la banda de rechazo es de $-60$ dB por década. La respuesta temporal muestra un sobreimpulso transitorio antes de estabilizarse alrededor de la unidad.}
+
+\subsubsection*{Ejemplo 5. Filtro Butterworth con bandas especificadas}
+Se define un filtro paso bajo con las especificaciones y variables del código original:
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Parámetro & Valor\\
+\midrule
+Frecuencia angular de paso $\omega_p$ & $5\pi\cdot1000\ \mathrm{rad/s}$\\
+Frecuencia angular de rechazo $\omega_s$ & $25\pi\cdot1000\ \mathrm{rad/s}$\\
+Atenuación máxima en paso $A_p$ & $2\ \mathrm{dB}$\\
+Atenuación mínima en rechazo $A_s$ & $30\ \mathrm{dB}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+La salida de la ejecución proporcionada es $n=3$ y $\omega_c\approx 2.4841\times10^4\ \mathrm{rad/s}$. Se comparan las respuestas del filtro obtenido y sus características frecuenciales.
+
+\codigo{ficom_pr2_0005_filtro_butterworth2.m}{Código MATLAB del ejemplo 5: diseño Butterworth a partir de bandas de paso y rechazo.}
+\figura{ejemplo_05_escalon.png}{Respuesta al escalón del filtro Butterworth con bandas especificadas.}
+\figura{ejemplo_05_impulso.png}{Respuesta impulsiva del filtro Butterworth con bandas especificadas.}
+\figura{ejemplo_05_bode.png}{Diagrama de Bode del filtro Butterworth con bandas especificadas.}
+\resultado{El orden calculado es tres. La frecuencia de corte obtenida satisface la condición de rechazo especificada y mantiene la atenuación de la banda de paso dentro del máximo indicado.}
+
+\section{Ruido}
+Las funciones \texttt{rand} y \texttt{randn}, predefinidas en MATLAB, generan números pseudoaleatorios con distribución uniforme y normal, respectivamente. Por tanto, se puede añadir ruido aleatorio de distribución normal a cualquier señal siguiendo el procedimiento del ejemplo 6.
+
+Una manera más cómoda de añadir ruido blanco gaussiano a una señal es utilizar las funciones predefinidas \texttt{wgn} y \texttt{awgn}. Con \texttt{wgn} se puede generar directamente un vector de ruido blanco gaussiano y especificar la impedancia de carga. La función \texttt{awgn} permite añadir ruido para un valor determinado de relación señal-ruido (SNR).
+
+\subsection*{Ejemplo 6. Añadir ruido a una sinusoide mediante \texttt{randn}}
+Se genera una señal sinusoidal y se le añade ruido gaussiano de desviación típica $0.25$:
+\begin{equation}
+g(t)=\sin(2\pi\cdot2t),\qquad g_{ruido}(t)=g(t)+0.25\,n(t),
+\end{equation}
+donde $n(t)$ representa una secuencia de muestras gaussianas de media cero y varianza unitaria.
+
+\codigo{ficom_pr2_0006_ruido_randn.m}{Código MATLAB del ejemplo 6: suma de ruido gaussiano mediante \texttt{randn}.}
+\figura[0.94\linewidth]{ejemplo_06_ruido_randn.png}{Señal original y señal con ruido gaussiano.}
+\resultado{La señal ruidosa conserva la componente sinusoidal de la señal original, pero presenta fluctuaciones aleatorias superpuestas. La desviación típica del ruido añadido es $0.25$.}
+
+\subsection*{Ejemplo 7. Generación de un vector de ruido blanco gaussiano}
+Se genera un vector de 1000 muestras mediante \texttt{wgn}, con una potencia nominal de $2\ \mathrm{dBm}$. En la ejecución proporcionada se obtuvieron los siguientes valores:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Magnitud & Ejecución 1 & Ejecución 2\\
+\midrule
+Número de muestras & 1000 & 1000\\
+Potencia nominal & $2\ \mathrm{dBm}$ & $2\ \mathrm{dBm}$\\
+Media muestral & $-8.8333\times10^{-4}$ & $-8.4809\times10^{-4}$\\
+Potencia media medida & $0.0015\ \mathrm{W}$ & $0.0016\ \mathrm{W}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\codigo{ficom_pr2_0007_ruido_wgn.m}{Código MATLAB del ejemplo 7: vector de ruido blanco gaussiano mediante \texttt{wgn}.}
+\resultado{En ambas ejecuciones, la media muestral permanece próxima a cero y la potencia medida se aproxima a la potencia nominal. Las pequeñas diferencias entre las dos filas son esperables porque \texttt{wgn} genera realizaciones aleatorias distintas. La guía no solicita una representación gráfica para este ejemplo.}
+
+\subsection*{Ejemplo 8. Ruido blanco gaussiano considerando la impedancia de carga}
+Se genera un vector de 1000 muestras para una carga de $100\ \Omega$ y una potencia nominal de $0.5\ \mathrm{W}$. Los resultados comunicados de la ejecución son:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Magnitud & Ejecución 1 & Ejecución 2\\
+\midrule
+Número de muestras & 1000 & 1000\\
+Potencia nominal & $0.5\ \mathrm{W}$ & $0.5\ \mathrm{W}$\\
+Impedancia de carga & $100\ \Omega$ & $100\ \Omega$\\
+Media muestral & $-0.0741\ \mathrm{V}$ & $0.0136\ \mathrm{V}$\\
+Potencia media medida & $0.4701\ \mathrm{W}$ & $0.4773\ \mathrm{W}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\codigo{ficom_pr2_0008_ruido_wgn_impedancia_carga.m}{Código MATLAB del ejemplo 8: ruido blanco gaussiano sobre una carga de $100\ \Omega$.}
+\resultado{Las dos realizaciones producen potencias medias próximas a los $0.5$ W especificados. La media muestral no es exactamente cero debido a la longitud finita de cada realización aleatoria. La guía no solicita una representación gráfica para este ejemplo.}
+
+\subsection*{Ejemplo 9. Añadir ruido AWGN a una señal cuadrada}
+Se define una señal cuadrada y se añade ruido blanco gaussiano aditivo con una relación señal-ruido de $15\ \mathrm{dB}$. Se representan las señales en el dominio temporal y sus densidades espectrales de potencia.
+
+\codigo{ficom_pr2_0009_ruido_awgn.m}{Código MATLAB del ejemplo 9: señal cuadrada con ruido AWGN y estimación PSD.}
+\figura[0.94\linewidth]{ejemplo_09_senal_y_ruido.png}{Señal cuadrada original y señal cuadrada con ruido AWGN de 15 dB.}
+\figura[0.94\linewidth]{ejemplo_09_psd.png}{Densidad espectral de potencia de la señal cuadrada y de la señal con ruido.}
+\resultado{El ruido modifica las amplitudes instantáneas de la señal cuadrada. En la representación espectral, la señal original presenta componentes asociadas a su estructura periódica, mientras que la señal ruidosa incorpora una contribución espectral de banda ancha.}
+
+\subsection*{Ejemplo 10. Añadir ruido AWGN a una señal sinusoidal de 2 Hz}
+Se define una señal sinusoidal de frecuencia $2\ \mathrm{Hz}$ y se añade ruido AWGN con una relación señal-ruido de $20\ \mathrm{dB}$, de acuerdo con la llamada original de la guía.
+
+\codigo{ficom_pr2_0010_ruido_awgn_sinusoide.m}{Código MATLAB del ejemplo 10: señal sinusoidal de 2 Hz con ruido AWGN.}
+\figura[0.94\linewidth]{ejemplo_10_senales.png}{Señal sinusoidal original, señal con ruido y comparación.}
+\figura[0.94\linewidth]{ejemplo_10_psd.png}{Densidad espectral de potencia de la señal sinusoidal y de la señal con ruido.}
+\resultado{La componente sinusoidal de 2 Hz se distingue en la señal contaminada, aunque aparecen fluctuaciones aleatorias alrededor de ella. La PSD de la señal con ruido presenta una contribución de banda ancha adicional.}
+
+\subsection*{Tipos de ruido mencionados en la guía}
+La guía plantea identificar cuáles de los siguientes tipos de ruido se pueden generar fácilmente en MATLAB:
+\begin{itemize}
+\item Ruido blanco.
+\item Ruido rosa.
+\item Ruido azul.
+\end{itemize}
+El ruido blanco gaussiano se genera directamente mediante \texttt{randn}, \texttt{wgn} o se añade a una señal mediante \texttt{awgn}. Para obtener ruido rosa o azul se requiere modificar el contenido espectral de una secuencia aleatoria mediante filtrado o conformación espectral; no se producen directamente con las llamadas básicas utilizadas en los ejemplos 6 a 10.
+
+\section*{Criterios de ejecución y observaciones}
+Los diez programas se entregan como archivos MATLAB independientes dentro de la carpeta \texttt{codigos}. No existe un archivo principal \texttt{main.m} ni se requieren funciones auxiliares externas. Cada script se ejecuta individualmente desde MATLAB y genera en pantalla las representaciones que se muestran en este informe. Las figuras se han incorporado desde las capturas finales proporcionadas para esta versión.
+
+\begin{enumerate}
+\item \textbf{Ejemplo 1.} La función de transferencia es una ganancia constante. Por ello, la respuesta impulsiva teórica es $h(t)=\frac{1}{3}\delta(t)$. La figura obtenida mediante el cálculo numérico de MATLAB muestra valores prácticamente nulos debido a que el impulso de Dirac no es una función ordinaria que pueda representarse directamente en una malla temporal. De igual manera, la fase exacta del diagrama de Bode es $0^\circ$; los valores del orden de la precisión numérica no representan un desfase físico.
+\item \textbf{Ejemplo 2.} La frecuencia de la segunda señal se establece en $1100\ \mathrm{Hz}$, mientras que la frecuencia de corte del filtro ideal es $1001\ \mathrm{Hz}$.
+\item \textbf{Ejemplos 3, 4 y 5.} Las respuestas al escalón, impulsiva y de Bode se presentan en figuras separadas para facilitar su lectura.
+\item \textbf{Ejemplo 5.} La ejecución comunicada por el usuario devuelve $n=3$ y $\omega_c=2.4841\times10^4\ \mathrm{rad/s}$ (precisión mostrada en la terminal).
+\item \textbf{Ejemplo 6.} Se utiliza $\texttt{rng(0,'twister')}$ para fijar la semilla y obtener una realización reproducible del ruido generado mediante $\texttt{randn}$.
+\item \textbf{Ejemplos 7 y 8.} Los valores de media y potencia cambian entre ejecuciones porque $\texttt{wgn}$ genera muestras aleatorias. Por ello se consignan las dos ejecuciones comunicadas en la terminal, sin sustituirlas por valores teóricos.
+\item \textbf{Ejemplos 9 y 10.} Las densidades espectrales de potencia se estiman mediante $\texttt{periodogram}$. Se conserva la llamada $\texttt{awgn(g,20)}$ del ejemplo 10; al no especificarse el argumento $\texttt{'measured'}$, MATLAB utiliza su supuesto predeterminado para la potencia de entrada.
+\end{enumerate}
+
+Los resultados numéricos de esta versión se limitan a los valores visibles en la salida de terminal proporcionada. Las figuras se identifican con los archivos finales recibidos y no se han reconstruido mediante datos simulados adicionales.
+
+\section*{Referencias}
+\begin{enumerate}
+\item Guía de laboratorio, \emph{Práctica 2: Sistemas, filtros, ruido y canales de comunicaciones}, pp. 1--7. Material proporcionado para la práctica.
+\item MathWorks, \emph{wgn - Generate white Gaussian noise samples}. Disponible en: \url{https://www.mathworks.com/help/comm/ref/wgn.html}.
+\item MathWorks, \emph{awgn - Add white Gaussian noise to signal}. Disponible en: \url{https://www.mathworks.com/help/comm/ref/awgn.html}.
+\item MathWorks, \emph{periodogram - Periodogram power spectral density estimate}. Disponible en: \url{https://www.mathworks.com/help/signal/ref/periodogram.html}.
+\end{enumerate}
+
+\end{document}

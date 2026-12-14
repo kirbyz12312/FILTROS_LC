@@ -1,0 +1,23 @@
+INFORME FINAL - PRACTICA 2: SISTEMAS, FILTROS Y RUIDO
+
+Estructura:
+- informe.tex: fuente LaTeX del informe.
+- informe.pdf: informe compilado.
+- codigos/: los diez scripts MATLAB individuales, iguales a los del paquete de codigos anterior.
+- figuras/: las 18 capturas finales suministradas para esta version.
+
+Compilacion:
+1. Abrir una terminal en esta carpeta.
+2. Ejecutar: pdflatex informe.tex
+3. Ejecutar nuevamente pdflatex informe.tex para actualizar referencias.
+
+MATLAB:
+Ejecutar individualmente los archivos .m de la carpeta codigos. No hay main.m ni funciones auxiliares externas. Las figuras se muestran en MATLAB; no se guardan automaticamente en disco.
+
+Alcance:
+El informe desarrolla los ejemplos documentados de filtros ideales, filtros reales y ruido. No incluye los apartados de canales de comunicacion ni el modelado en Simulink.
+
+Carátula:
+- La primera página reproduce la distribución de la carátula de referencia.
+- El escudo institucional se incluye como logo_unsa.png en la raíz del proyecto.
+- Para modificar la carátula, editar el entorno titlepage de informe.tex.
